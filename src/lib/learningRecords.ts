@@ -42,6 +42,39 @@ export interface LessonLearningPlan {
   idea?: { heading: string; before: string[]; cards: string[]; after: string[] };
   /** A lesson with no blocks step. Pressing Next on the final quiz records it as finished. */
   noBlocks?: boolean;
+  /** A screen-by-screen lesson design. When present, the lesson plays these screens. */
+  lessonDesign?: LessonDesign;
+}
+
+export type LessonTone = 'sky' | 'cream' | 'mint' | 'peach' | 'lilac' | 'lavender' | 'night' | 'lemon' | 'sunny' | 'purple';
+/** A picture for now: an emoji (or 'chipu' for the ChipuRobo guide) with its words. */
+export interface LessonPicture { emoji: string; label: string }
+interface LessonScreenBase {
+  /** A name other screens can point at, such as a Review button. */
+  id?: string;
+  activity: string;
+  /** What is narrated, and shown in the caption bar. */
+  say: string;
+  banner?: string;
+  characters?: LessonPicture[];
+  /** A different name for the Next button, such as Start. */
+  nextLabel?: string;
+}
+export type LessonScreen = LessonScreenBase & (
+  | { kind: 'scene'; bubble?: string; pictures?: LessonPicture[]; steps?: LessonPicture[]; keyIdea?: string; tag?: string }
+  | { kind: 'video'; title: string; file?: string | null; captions?: string | null; watch: string; transcript: string }
+  | { kind: 'question'; quiz: 'pre' | 'end'; question: string; progress: string }
+  | { kind: 'order'; cards: LessonPicture[]; start: number[]; hint: string; success: string; wrong: string; reveal: string }
+  | { kind: 'bug'; lines: string[]; bug: number; correct: string; incorrect: string }
+  | { kind: 'blank'; line: string; choices: string[]; answer: number; correct: string; incorrect: string }
+  | { kind: 'talk'; question: string; pictures?: LessonPicture[]; waitSeconds?: number }
+  | { kind: 'encourage'; saved: string }
+  | { kind: 'results'; reviewTo?: string; lines: { all: string; most: string; few: string } }
+);
+export interface LessonDesign {
+  activities: { id: string; title: string; tone: LessonTone }[];
+  screens: LessonScreen[];
+  encouragement: string[];
 }
 
 export function newLearningPlan(): LessonLearningPlan {
