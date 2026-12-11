@@ -18,7 +18,9 @@ import { learnerTitle } from '../../lib/learnerCopy';
 import { buildPath } from '../../lib/learnerPath';
 import { LearnerPage, FriendlyAlert, Loading, ReadAloud } from './ui/LearnerKit';
 import { AccessibleLessonMedia } from './AccessibleLessonMedia';
-import { QuizRunner, type BarProps } from './ui/QuizRunner';
+import { QuizRunner } from './ui/QuizRunner';
+import { Bar } from './ui/LessonBar';
+import { LessonPlayer } from './LessonPlayer';
 import { LessonBuild, LessonSend, useLessonWork } from './LearnerSubmission';
 import { Mascot } from './ui/LearnerArt';
 
@@ -76,7 +78,11 @@ export function LearnerLesson() {
         <Link to="/dashboard" className="btn-secondary">Back</Link>
       </>}
       {/* Wait for the lesson itself: its story decides which step comes first. */}
-      {assignment && submissions.isSuccess && !lessonQuery.isLoading && <LessonStages key={assignment.id}
+      {/* A lesson with a screen-by-screen design plays it; other lessons keep their steps. */}
+      {assignment && submissions.isSuccess && !lessonQuery.isLoading && lessonQuery.data?.learning_plan?.lessonDesign && <LessonPlayer key={assignment.id}
+        assignmentId={assignment.id} lessonId={assignment.lesson_id} title={lessonQuery.data?.title ?? assignment.title}
+        design={lessonQuery.data.learning_plan.lessonDesign} submissions={submissions.data} reviews={evidence.data ?? []} />}
+      {assignment && submissions.isSuccess && !lessonQuery.isLoading && !lessonQuery.data?.learning_plan?.lessonDesign && <LessonStages key={assignment.id}
         assignmentId={assignment.id} title={lessonQuery.data?.title ?? assignment.title} lessonId={assignment.lesson_id}
         instructions={assignment.self_started ? '' : assignment.instructions}
         plan={{ ...assignment.learning_plan, ...pickStageContent(lessonQuery.data?.learning_plan) }}
@@ -96,7 +102,8 @@ function pickStageContent(plan: LessonLearningPlan | null | undefined): Partial<
   if (!plan) return {};
   const fresh: Partial<LessonLearningPlan> = { problem: plan.problem, ideas: plan.ideas, story: plan.story,
     storyHeading: plan.storyHeading, stepWords: plan.stepWords, weWill: plan.weWill, together: plan.together,
-    doneLine: plan.doneLine, activity: plan.activity, history: plan.history, idea: plan.idea, noBlocks: plan.noBlocks, recap: plan.recap };
+    doneLine: plan.doneLine, activity: plan.activity, history: plan.history, idea: plan.idea, noBlocks: plan.noBlocks, recap: plan.recap,
+    lessonDesign: plan.lessonDesign };
   if (plan.steps?.length) fresh.steps = plan.steps;
   if (plan.expectedResult) fresh.expectedResult = plan.expectedResult;
   if (plan.requirements?.length) fresh.requirements = plan.requirements;
@@ -371,28 +378,6 @@ function HintBox({ hints }: { hints: string[] }) {
           <span aria-hidden="true">💡 </span>{shown ? 'Another hint' : 'I need a hint'}</button>
         : <p role="status" className="text-base font-bold text-slate-800">That's all the hints. Ask your teacher or a friend.</p>}
     </section>
-  );
-}
-
-/** Left and Right arrows move between Back and Next, like a toolbar. */
-function moveBetween(event: React.KeyboardEvent<HTMLElement>) {
-  if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-  const buttons = Array.from(event.currentTarget.querySelectorAll('button'));
-  const at = buttons.indexOf(document.activeElement as HTMLButtonElement);
-  if (at < 0) return;
-  const to = buttons[at + (event.key === 'ArrowRight' ? 1 : -1)];
-  if (to) { event.preventDefault(); to.focus(); }
-}
-
-/** Back and Next: the only way to move around a lesson. */
-function Bar({ back, next, nextLabel = 'Next', nextDisabled }: BarProps) {
-  return (
-    <nav aria-label="Back and next" onKeyDown={moveBetween} className="lesson-bar sticky bottom-3 z-10 flex items-center justify-between gap-3 rounded-full border-2 border-slate-200 bg-white/95 px-3 py-3 shadow-[0_4px_0_#e2e8f0]">
-      {back ? <button type="button" className="btn-secondary" onClick={back}><span aria-hidden="true">← </span>Back</button> : <span />}
-      {/* aria-disabled, never disabled: the button stays in the Tab order so
-          JAWS and NVDA users can always find it. */}
-      {next && <button type="button" className="btn-play" aria-disabled={nextDisabled || undefined} onClick={() => { if (!nextDisabled) next(); }}>{nextLabel}<span aria-hidden="true"> →</span></button>}
-    </nav>
   );
 }
 
