@@ -70,7 +70,8 @@ export function LearnerLesson() {
   const error = submissions.error ?? assignmentQuery.error ?? evidence.error;
 
   return (
-    <LearnerPage className="learner-player !space-y-5 max-w-4xl">
+    // A screen-by-screen lesson is as wide as the design pack's stage (1152 px).
+    <LearnerPage className={`learner-player !space-y-5 ${lessonQuery.data?.learning_plan?.lessonDesign ? 'max-w-[76rem] lg:!px-8' : 'max-w-4xl'}`}>
       <FriendlyAlert error={error} />
       {(assignmentQuery.isPending || lessonQuery.isLoading) && <Loading>Opening your lesson</Loading>}
       {!assignmentQuery.isPending && !error && !assignment && <>

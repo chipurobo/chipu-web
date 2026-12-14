@@ -1311,3 +1311,212 @@ h3.heading-display { font-size: clamp(1rem, 2vw, 1.5rem) !important; line-height
 .lp .lp-hint-key { color: var(--cr-text-muted); }
 .lp .lp-big { color: var(--cr-green); }
 .lp .lp-bubble, .lp .lp-question, .lp .lp-key, .lp .lp-step, .lp .lp-label { color: var(--cr-charcoal); }
+
+/* ───────────── Lesson player, as the design pack draws it ─────────────
+   The stage is the pack's 960 x 540 picture. When it is at least 960 px wide,
+   each piece of text sits where the pack puts it, sized in pack units (--u),
+   so nothing is smaller than the pack's own 16 px. Narrower, the picture
+   sits on top and the text follows it in one column at full size. */
+.lp-pack { font-family: 'Poppins', 'Nunito', system-ui, sans-serif; color: var(--cr-charcoal); }
+.lp-pack :is(h2, h3, p, button, li) { font-family: inherit; }
+.lp-pack.is-still *, .lp-pack.is-still *::before, .lp-pack.is-still *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+
+.lp-topbar { @apply -mx-4 sm:-mx-6 lg:-mx-10 -mt-6 sm:-mt-8 mb-6 flex flex-wrap items-center gap-x-6 gap-y-3 border-b px-4 py-3 sm:px-6;
+  background: #fff; border-color: #E3E8E5; }
+.lp-topbar-title { @apply m-0 flex items-center gap-2 text-base font-semibold sm:text-lg; color: var(--cr-charcoal); }
+.lp-pack .lp-topbar-title { color: var(--cr-charcoal); }
+.lp-topbar .lp-chip-icon { width: 36px; height: 36px; }
+.lp-progress-bar { @apply mx-auto flex min-w-[14rem] flex-col items-center gap-1.5; }
+.lp-pack .lp-progress-label { @apply m-0 text-base font-semibold; color: var(--cr-charcoal); }
+.lp-segments { @apply m-0 flex list-none gap-1.5 p-0; }
+.lp-segments li { width: 38px; height: 10px; border-radius: 999px; background: #DDE3E0; }
+.lp-segments li[data-state='done'] { background: var(--cr-green-logo); }
+.lp-segments li[data-state='now'] { width: 46px; height: 18px; margin-top: -4px; background: var(--cr-lime); }
+.lp-outline-btn { @apply inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-5 text-base font-semibold;
+  border: 2px solid #CFD8D3; color: var(--cr-charcoal); }
+.lp-outline-btn:hover { background: var(--cr-mint); }
+
+.lp-dialog { @apply w-[min(560px,calc(100vw-2rem))] rounded-3xl border-0 p-0; color: var(--cr-charcoal); font-family: 'Poppins', system-ui, sans-serif; }
+.lp-dialog::backdrop { background: rgba(31, 38, 35, 0.45); }
+.lp-dialog-head { @apply flex items-center justify-between gap-4 px-6 py-4; border-bottom: 1px solid #E3E8E5; }
+.lp-dialog-head h2 { @apply m-0 text-2xl font-bold; }
+.lp-close { @apply flex h-11 w-11 items-center justify-center rounded-full bg-white; border: 2px solid #CFD8D3; color: var(--cr-charcoal); }
+.lp-setting { @apply flex items-center gap-4 px-6 py-4; border-bottom: 1px solid #E3E8E5; }
+.lp-setting-icon { @apply flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-lg; background: var(--cr-mint); }
+.lp-dialog .lp-setting-name { @apply m-0 text-lg font-semibold; color: var(--cr-charcoal); }
+.lp-dialog .lp-setting-about { @apply m-0 text-base; font-family: Arial, sans-serif; color: var(--cr-text-muted); }
+.lp-switch { @apply relative h-9 w-16 shrink-0 rounded-full; background: #94A3B8; }
+.lp-switch span { @apply absolute left-1 top-1 h-7 w-7 rounded-full bg-white transition-transform; }
+.lp-switch[aria-checked='true'] { background: var(--cr-green); }
+.lp-switch[aria-checked='true'] span { transform: translateX(28px); }
+.lp-dialog .lp-dialog-note { @apply m-0 px-6 py-4 text-base; font-family: Arial, sans-serif; color: var(--cr-text-muted); }
+.lp-dialog :focus-visible { outline: 4px solid var(--cr-focus); outline-offset: 3px; }
+
+.lp-stage2 { container-type: inline-size; }
+.lp-canvas { --u: 1px; position: relative; display: flex; flex-direction: column; gap: 14px; }
+.lp-art { position: relative; aspect-ratio: 16 / 9; border-radius: 24px; overflow: hidden; }
+.lp-art > svg { display: block; width: 100%; height: 100%; }
+.lp-art.is-picture:focus-visible { outline-offset: -6px !important; }
+.lp-chip-icon { display: inline-flex; width: calc(34 * var(--u)); height: calc(34 * var(--u)); }
+.lp-chip-icon svg { width: 100%; height: 100%; }
+.lp-chip-at { display: none; }
+.lp-toprow { display: contents; }
+
+/* A piece of text, narrow layout: a box in the column. */
+.lp-at { position: relative; margin: 0; color: var(--ink, var(--cr-charcoal)); font-size: max(16px, calc(var(--fs, 18) * var(--u))); line-height: var(--lh, 1.3); }
+.lp-at.is-box { background: var(--fill, transparent); border: calc(var(--sw, 0) * var(--u)) solid var(--stroke, transparent); border-radius: calc(var(--rx, 0) * var(--u));
+  padding: calc(var(--pt, 0) * var(--u) * 0.6) calc(var(--pl, 8) * var(--u) * 0.6); }
+.lp-pack .lp-at, .lp-pack .lp-at p { color: var(--ink, var(--cr-charcoal)); }
+/* Off the picture, words drawn on it (white on a chalkboard) take the page's own colours. */
+.lp-pack .lp-at.is-loose { color: var(--cr-charcoal); }
+.lp-pack .lp-heading.is-loose { padding: 6px 16px; border-radius: 999px; background: #fff; }
+.lp-at-text { position: relative; display: block; }
+.lp-inlay { position: absolute; left: 0; top: 0; width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); pointer-events: none; }
+.lp-inlay svg { width: 100%; height: 100%; overflow: visible; }
+.lp-inlay.is-tail { display: none; }
+.lp-disc { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--s) * var(--u)); height: calc(var(--s) * var(--u));
+  display: flex; align-items: center; justify-content: center; border-radius: 999px; border: 3px solid #fff; color: #fff; font-weight: 700; font-size: calc(var(--s) * 0.5 * var(--u)); }
+.lp-group { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 12px; }
+.lp-step-at { width: calc(var(--w) * var(--u)); min-height: calc(var(--h) * var(--u)); padding-top: calc(var(--pt) * var(--u)) !important; }
+.lp-label-at { font-weight: 700; }
+.lp-name-at { display: none; }
+.lp-mark-word { border-radius: 10px; padding: 0 0.2em; color: inherit; }
+.lp-heading { align-self: center; max-width: 100%; text-align: center; }
+.lp-heading.is-row { box-shadow: 0 2px 0 rgba(31, 38, 35, 0.06); }
+.lp-explain-at { display: block; }
+.lp-explain-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; position: relative; }
+.lp-pack .lp-explain-row p { margin: 0; font-size: max(16px, calc(16 * var(--u))); font-weight: 500; color: var(--cr-charcoal); }
+.lp-pack .lp-explain-title { display: block; margin: 0 0 2px; padding: 0; background: none; color: var(--cr-green); font-size: max(13px, calc(13 * var(--u))); font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+.lp-pack .lp-listen { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; border: 0; border-radius: 999px; padding: 0 22px; background: var(--cr-green); color: #fff; font-size: 18px; font-weight: 700; }
+.lp-pack .lp-listen[data-state='playing'] { background: var(--cr-charcoal); }
+.lp-panel { position: relative; }
+.lp-after { @apply mt-4 space-y-3; }
+.lp-panel.is-video > .lp-card { min-height: calc(var(--h) * var(--u)); }
+.lp-pack .lp-panel.is-results .lp-card, .lp-pack .lp-panel.is-encourage .lp-card { border: 4px solid #F6A623; }
+
+@container (min-width: 960px) {
+  /* The picture sets the stage's size; the words sit on it by position. Anything the pack only draws goes in a row under it. */
+  .lp-canvas { --u: calc(100cqw / 960); display: grid; grid-auto-rows: auto; row-gap: 0; border-radius: calc(24 * var(--u)); }
+  .lp-art { grid-row: 1; grid-column: 1; position: relative; aspect-ratio: 16 / 9; border-radius: inherit; z-index: 0; }
+  .lp-canvas > .lp-more { grid-column: 1; margin-top: 14px; }
+  .lp-canvas > :not(.lp-art) { z-index: 1; }
+  /* The top row: ChipuRobo, then the heading when it has no banner of its own, then the activity. */
+  .lp-toprow { position: absolute; left: calc(16 * var(--u)); right: calc(16 * var(--u)); top: calc(12 * var(--u)); display: flex; align-items: flex-start; gap: calc(14 * var(--u)); }
+  .lp-chip-at { order: 1; flex: none; height: calc(38 * var(--u)); display: inline-flex; align-items: center; gap: calc(8 * var(--u));
+    padding: 0 calc(18 * var(--u)) 0 calc(10 * var(--u)); border-radius: 999px; background: #fff; font-size: calc(18 * var(--u)); font-weight: 600; color: var(--cr-charcoal); white-space: nowrap; }
+  .lp-chip-at.is-right { order: 3; margin-left: auto; padding-left: calc(22 * var(--u)); }
+  .lp-canvas .lp-toprow > .lp-heading { order: 2; position: static; flex: 1; min-width: 0; width: auto; max-width: none; min-height: calc(38 * var(--u)); transform: none; }
+  .lp-at { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--w) * var(--u)); min-height: calc(var(--h) * var(--u)); }
+  .lp-at.is-box { padding: max(0px, calc(var(--pt, 0) * var(--u) - (var(--lh, 1.3) - 1) * 0.5em - 0.12em)) calc(var(--pr, 8) * var(--u)) calc(6 * var(--u)) calc(var(--pl, 8) * var(--u)); }
+  .lp-at.is-loose { left: calc((var(--x) + var(--w) / 2) * var(--u)); width: max-content; max-width: calc(900 * var(--u)); transform: translateX(-50%); min-height: 0; text-align: center; line-height: 1.15; }
+  .lp-at.is-loose.lp-key-at { left: calc(var(--x) * var(--u)); width: calc(var(--w) * var(--u)); max-width: none; transform: none; line-height: var(--lh); }
+  /* The heading keeps the pack's box, and grows to fit longer words, still centred where the pack centres it. */
+  .lp-heading { width: max-content; min-width: calc(var(--w) * var(--u)); max-width: calc(900 * var(--u)); }
+  .lp-heading[style*='text-align: center'] { left: calc((var(--x) + var(--w) / 2) * var(--u)); transform: translateX(-50%); }
+  .lp-inlay.is-tail { display: block; }
+  .lp-at.is-box.is-one { display: flex; align-items: center; padding-top: 0; padding-bottom: 0; }
+  .lp-at.is-box.is-one[style*='text-align: center'] { justify-content: center; }
+  .lp-pack .lp-at.is-loose { color: var(--ink, var(--cr-charcoal)); }
+  .lp-pack .lp-heading.is-loose { padding: 0; background: none; }
+  .lp-group { position: absolute; display: block; margin: 0; }
+  .lp-group > .lp-at { position: absolute; }
+  .lp-name-at { display: block; padding-left: 0 !important; padding-right: 0 !important; text-align: center; }
+  .lp-heading.is-row { padding-top: 0; padding-bottom: 0; display: flex; align-items: center; justify-content: center; }
+  .lp-explain-at { display: flex; align-items: center; padding-top: 0 !important; padding-bottom: 0 !important; padding-right: calc(14 * var(--u)) !important; }
+  .lp-explain-row { flex-wrap: nowrap; flex: 1; gap: calc(16 * var(--u)); }
+  .lp-pack .lp-listen { font-size: calc(18 * var(--u)); min-height: max(44px, calc(44 * var(--u))); padding: 0 calc(22 * var(--u)); }
+  .lp-panel { grid-row: 1; grid-column: 1; align-self: start; position: relative; margin-left: calc(var(--x) * var(--u)); padding-top: calc(var(--y) * var(--u)); width: calc(var(--w) * var(--u)); }
+  .lp-panel.is-encourage, .lp-panel.is-results { padding-top: 0; margin-top: calc(var(--y) * var(--u)); }
+}
+
+/* Back and Next under the stage, with a line between them. */
+.lesson-bar.is-pack { @apply mt-6 flex items-center justify-between gap-4; }
+.lesson-bar-middle { @apply min-w-0 flex-1 text-center; }
+.lp-pack .lp-bar-hint { @apply m-0 text-base; font-family: Arial, sans-serif; color: var(--cr-text-muted); }
+.lp-pack .lesson-bar .lp-nudge { @apply m-0 inline-block text-base; }
+.lp-pack .lesson-bar .btn-secondary, .lp-pack .lesson-bar .btn-play { @apply inline-flex min-h-14 items-center gap-3 rounded-full px-6 text-lg font-bold; font-family: 'Poppins', system-ui, sans-serif; }
+.lp-pack .lesson-bar .btn-secondary { background: #fff; border: 2px solid #CFD8D3; color: var(--cr-charcoal); box-shadow: none; }
+.lp-pack .lesson-bar .btn-play { background: var(--cr-green); color: #fff; border: 0; box-shadow: none; }
+.lp-pack .lesson-bar .btn-play[aria-disabled='true'] { background: #E2E8F0; color: #475569; }
+
+/* Activities in the pack's look. */
+.lp-pack .lp-progress { @apply rounded-full px-4 py-1 text-lg font-semibold; background: var(--cr-green); color: #fff; }
+.lp-pack .lp-question { @apply rounded-3xl bg-white px-6 py-6 text-center !text-2xl font-bold; border: 3px solid #CDD6E4; color: var(--cr-charcoal); }
+.lp-pack .lp-choice { @apply rounded-full py-2 text-2xl font-bold; min-height: 56px; border-width: 3px; --tint: var(--cr-info); border-color: var(--tint); }
+.lp-pack .lp-choice[data-letter='1'], .lp-pack .lp-choice[data-number='1'] { --tint: #B85A00; }
+.lp-pack .lp-choice[data-letter='2'] { --tint: #6B3FD1; }
+.lp-pack .lp-choice[data-letter='3'] { --tint: #0F766E; }
+.lp-pack .lp-choice[data-number='0'] { --tint: #3D8BEB; }
+.lp-pack .lp-choice[data-number='1'] { --tint: #2FA84F; }
+.lp-pack .lp-choice[data-number='2'] { --tint: #D98A0B; }
+.lp-pack .lp-choice[data-number='3'] { --tint: #E2508A; }
+.lp-pack .lp-choice .lp-letter { background: var(--tint); }
+.lp-pack .lp-choice:hover { background: #F6F8F7; }
+.lp-pack .lp-choice[data-state='right'] { border-color: var(--cr-green); background: var(--cr-mint); }
+.lp-pack .lp-choice[data-state='right'] .lp-letter { background: var(--cr-green); }
+.lp-pack .lp-choice[data-state='wrong'], .lp-pack .lp-choice[data-state='bug'] { border-color: var(--cr-error); background: #FDECEE; }
+.lp-pack .lp-mark { @apply rounded-full px-3 py-0.5 text-lg font-bold; }
+.lp-pack .lp-choice[data-state='right'] .lp-mark { background: var(--cr-green); color: #fff; border-color: var(--cr-green); }
+.lp-pack .lp-feedback { @apply rounded-full px-5 py-3 text-xl font-bold; }
+.lp-pack .lp-feedback.is-info { @apply rounded-2xl; background: var(--cr-charcoal); color: #fff; border: 0; }
+.lp-pack .lp-feedback.is-hint, .lp-pack .lp-feedback.is-reveal { background: var(--cr-warning); color: #fff; border: 0; }
+.lp-pack .lp-feedback.is-right, .lp-pack .lp-feedback.is-wrong, .lp-pack .lp-feedback.is-info, .lp-pack .lp-feedback.is-hint, .lp-pack .lp-feedback.is-reveal { @apply rounded-2xl; }
+.lp-pack .lp-card { @apply rounded-3xl bg-white p-6; border: 3px solid #E3E8E5; }
+.lp-pack .lp-big { color: var(--cr-green); }
+.lp-pack .lp-line { @apply rounded-full text-2xl font-bold; border: 3px solid #E2508A; }
+
+.lp-order { display: grid; gap: 14px; }
+.lp-pack .lp-instruction { @apply m-0 text-lg font-bold; }
+.lp-pack .lp-row-title { @apply mb-2 text-base font-semibold uppercase tracking-wide; color: var(--cr-text-muted); }
+.lp-pack .lp-order-places .lp-row-title { @apply sr-only; }
+.lp-pack .lp-cards { @apply flex flex-wrap gap-4; }
+.lp-pack .lp-card-btn { width: max(8.5rem, calc(128 * var(--u))); min-height: max(8.5rem, calc(140 * var(--u))); justify-content: flex-end; gap: 6px; border-radius: 18px; border: 4px solid var(--card, var(--cr-info)); font-size: 17px; font-weight: 600; position: relative; }
+.lp-pack .lp-card-btn[aria-pressed='true'] { box-shadow: 0 0 0 5px #7FB2F0; border-color: var(--card, var(--cr-info)); transform: none; }
+.lp-card-art { display: block; width: 100%; flex: 1; }
+.lp-card-art svg { width: 100%; height: 100%; max-height: 82px; }
+.lp-pack .lp-pill { @apply absolute -bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-3 py-0.5 text-base font-semibold; background: var(--cr-info); color: #fff; }
+.lp-pack .lp-slots { display: flex; flex-wrap: wrap; gap: 16px; }
+.lp-pack .lp-slots > li { width: max(8.5rem, calc(128 * var(--u))); }
+.lp-pack .lp-slot { flex-direction: column; justify-content: center; align-items: center; text-align: center; min-height: max(8.5rem, calc(140 * var(--u))); border-radius: 18px;
+  border: 3px dashed #94A3B8; background: #FFFBF7; font-size: 17px; font-weight: 600; position: relative; padding: 10px 8px 14px; }
+.lp-pack .lp-slot[data-state='ready'] { border-color: var(--cr-green); background: #F2FBF3; box-shadow: 0 0 0 4px #C6E5A6; }
+.lp-pack .lp-slot[data-state='filled'] { border: 4px solid var(--card, var(--cr-info)); background: #fff; }
+.lp-pack .lp-slot[data-state='right'] { border: 4px solid var(--cr-green); background: #fff; }
+.lp-pack .lp-place-name { @apply absolute -bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-3 py-0.5 text-base font-semibold; background: var(--cr-green); color: #fff; }
+.lp-pack .lp-slot[data-state='filled'] .lp-place-name, .lp-pack .lp-slot[data-state='right'] .lp-place-name { background: var(--cr-green); }
+.lp-pack .lp-place-empty { flex: 0; font-size: 18px; font-weight: 700; color: #334155; }
+.lp-placed { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; }
+.lp-placed .lp-card-art svg { max-height: 60px; }
+.lp-pack .lp-slot .lp-mark { @apply absolute -right-2 -top-3 text-sm; background: var(--cr-green); color: #fff; }
+.lp-pack .lp-slot[aria-pressed='true'] { box-shadow: 0 0 0 5px #7FB2F0; }
+
+@container (min-width: 960px) {
+  .lp-order { grid-template-columns: minmax(0, 1fr) calc(350 * var(--u)); grid-template-areas: 'say say' 'cards .' 'places tell' 'places do' 'after after'; column-gap: calc(48 * var(--u)); row-gap: calc(12 * var(--u)); }
+  .lp-order > * { margin: 0 !important; }
+  .lp-order > .lp-instruction { grid-area: say; }
+  .lp-order > .lp-order-cards { grid-area: cards; }
+  .lp-order > .lp-order-places { grid-area: places; }
+  .lp-order > .lp-order-actions { grid-area: do; align-self: start; }
+  .lp-order > .lp-feedback { grid-area: tell; align-self: end; }
+  .lp-order > .lp-textcard { grid-area: after; }
+  .lp-pack .lp-card-btn, .lp-pack .lp-slots > li { width: calc(112 * var(--u)); }
+  .lp-pack .lp-card-btn, .lp-pack .lp-slot { min-height: calc(124 * var(--u)); font-size: max(16px, calc(15 * var(--u))); }
+  .lp-pack .lp-cards, .lp-pack .lp-slots { gap: calc(20 * var(--u)); }
+  .lp-panel.is-question .lp-choice, .lp-panel.is-blank .lp-choice, .lp-panel.is-bug .lp-choice { min-height: calc(48 * var(--u)); font-size: calc(22 * var(--u)); }
+  .lp-panel.is-question > div, .lp-panel.is-blank > div, .lp-panel.is-bug > div { row-gap: calc(14 * var(--u)); }
+  .lp-panel.is-question .lp-question { min-height: calc(100 * var(--u)); display: flex; align-items: center; justify-content: center; font-size: calc(24 * var(--u)) !important; }
+}
+
+/* The pack's focus ring: 4 px Focus blue, 3 px away, with a white halo so it shows on dark boxes too. Pills stay pills. */
+.learner-zone .lp-pack :focus-visible:not([tabindex='-1']) { outline-color: var(--cr-focus) !important; }
+.learner-zone .lp-pack :is(.btn-play, .btn-secondary, .lp-choice, .lp-outline-btn, .lp-listen, .lp-switch, .lp-close, .lp-heading):focus-visible { border-radius: 999px !important; }
+.lp-dialog :focus-visible { box-shadow: 0 0 0 3px #fff; }
+
+/* Steps or pictures the pack draws only in its picture: listed under it, one tab stop each. */
+.lp-more { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.lp-more > li, .lp-more-item { padding: 8px 18px; border-radius: 999px; background: #fff; border: 2px solid #d5ddd8; color: var(--cr-charcoal); font-weight: 600; font-size: 18px; }
+/* Labels the pack writes on one line, still one item each. */
+.lp-inline-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 .5em; margin: 0; padding: 0; list-style: none; }
+.lp-inline-list > li + li::before { content: '·' / ''; margin-right: .5em; }
+.lp-videotitle-at { margin: 0; }
+.lp-more.lp-after-at { flex-direction: column; align-items: stretch; }
