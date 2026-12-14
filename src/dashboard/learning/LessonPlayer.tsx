@@ -14,7 +14,7 @@ import { submitLearningWork } from '../../lib/learningQueries';
 import type { CompetencyEvidence, LearningSubmission, LessonDesign, LessonPicture, LessonScreen } from '../../lib/learningRecords';
 import { learnerTitle } from '../../lib/learnerCopy';
 import { speak } from '../../lib/speech';
-import { Mascot } from './ui/LearnerArt';
+import { CharacterArt } from './ui/LessonCharacters';
 import { Confetti, FriendlyAlert } from './ui/LearnerKit';
 import { Bar } from './ui/LessonBar';
 
@@ -38,11 +38,11 @@ const write = (key: string, value: string) => { try { localStorage.setItem(key, 
 
 function Picture({ picture, size = 'md' }: { picture: LessonPicture; size?: 'md' | 'lg' }) {
   const box = size === 'lg' ? 'h-24 w-24 text-6xl' : 'h-16 w-16 text-4xl';
+  const art = CharacterArt({ emoji: picture.emoji, label: picture.label, height: size === 'lg' ? 124 : 88 });
   return (
     <figure className="flex flex-col items-center gap-2 text-center">
-      {picture.emoji === 'chipu'
-        ? <Mascot size={size === 'lg' ? 104 : 72} />
-        : <span aria-hidden="true" className={`lp-picture flex items-center justify-center rounded-full ${box}`}>{picture.emoji}</span>}
+      {art
+        ?? <span aria-hidden="true" className={`lp-picture flex items-center justify-center rounded-full ${box}`}>{picture.emoji}</span>}
       <figcaption className="lp-label">{picture.label}</figcaption>
     </figure>
   );
@@ -144,6 +144,9 @@ export function LessonPlayer({ assignmentId, lessonId, title, design, submission
   }
   const goBack = index > 0 ? () => { if (!busy) setIndex(index - 1); } : undefined;
   const last = index === screens.length - 1;
+  // A screen that only introduces the characters shows them side by side, as the design does.
+  const castOnly = screen.kind === 'scene' && (screen.characters?.length ?? 0) > 1 && !screen.bubbles?.length && !screen.text
+    && !screen.explanation && !screen.pictures?.length && !screen.steps?.length && !screen.keyIdea && !screen.tag;
 
   return (
     <div className={`lp lp-tone-${activity?.tone ?? 'sky'} space-y-4`}>
@@ -157,7 +160,7 @@ export function LessonPlayer({ assignmentId, lessonId, title, design, submission
           {screen.banner ?? activity?.title}
         </h2>
 
-        <div key={index} className="lp-body stage-pop">
+        <div key={index} className={`lp-body stage-pop${castOnly ? ' is-cast' : ''}`}>
           {screen.characters?.length
             // The figures are one picture: screen readers hear its description.
             ? <div className="lp-characters" role="img" tabIndex={0} aria-label={`Picture: ${screen.alt ?? screen.characters.map((picture) => picture.label).join(', ')}`}>
