@@ -1,10 +1,13 @@
 /**
- * Plays a screen-by-screen lesson design: one screen at a time, each with a
- * caption bar showing the narration, a Listen again button, and Back and Next.
- * Everything works with Tab, Shift+Tab, Enter or Space and the arrow keys in
- * the Back and Next bar. Pictures are stand-ins until the real artwork arrives.
+ * Plays a screen-by-screen lesson design: one screen at a time, with Back and
+ * Next. There is no narration and no caption bar: each screen's own text does
+ * the teaching, and pictures have descriptions for screen readers. An extra
+ * explanation can have a Listen button that reads only that text, and only
+ * when pressed. Everything works with Tab, Shift+Tab, Enter or Space and the
+ * arrow keys in the Back and Next bar; Fix the steps is select-and-place, with
+ * no dragging. Pictures are stand-ins until the real artwork arrives.
  */
-import { useEffect, useRef, useState, type DragEvent } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { checkQuizAnswer, fetchQuizAttempts, listQuizzes, submitQuiz, type AnswerCheck, type LearningQuiz } from '../../lib/learningOutcomes';
 import { submitLearningWork } from '../../lib/learningQueries';
@@ -61,10 +64,6 @@ export function LessonPlayer({ assignmentId, lessonId, title, design, submission
   const activity = activities[activityNumber];
   const qc = useQueryClient();
   const heading = useRef<HTMLHeadingElement>(null);
-  const [cc, setCc] = useState(() => read('chipurobo:captions', 'on') === 'on');
-  const [voice, setVoice] = useState(() => read('chipurobo:voice', 'on') === 'on');
-  const [speaking, setSpeaking] = useState(false);
-  const stopVoice = useRef<(() => void) | null>(null);
   const [nudge, setNudge] = useState('');
   const [answers, setAnswers] = useState<Record<string, QuestionState>>({});
   const [saved, setSaved] = useState<Partial<Record<QuizStage, boolean>>>({});
@@ -94,40 +93,15 @@ export function LessonPlayer({ assignmentId, lessonId, title, design, submission
     onSuccess: () => { void qc.invalidateQueries({ queryKey: ['learning-submissions'] }); },
   });
 
-  /** What the screen says, and for a question the question and its choices. */
-  function narration(item: LessonScreen = screen): string {
-    if (item.kind === 'question') {
-      const question = quizFor(item.quiz)?.questions.find((entry) => entry.id === item.question);
-      if (!question) return item.say;
-      return [item.say, question.prompt, ...question.choices.map((choice, n) => `${letters[n]}: ${choice}.`)].join(' ');
-    }
-    if (item.kind === 'results') return [item.say, resultLine(item)].join(' ');
-    return item.say;
-  }
-  function stop() { stopVoice.current?.(); stopVoice.current = null; setSpeaking(false); }
-  function say(text: string) {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-    stop();
-    setSpeaking(true);
-    stopVoice.current = speak(text, () => { stopVoice.current = null; setSpeaking(false); });
-  }
-  const extra = feedbackFor(screen);
-  function listenAgain() { say([narration(), extra].filter(Boolean).join(' ')); }
-
-  // A new screen: focus its heading, remember the place and play its narration.
+  // A new screen: focus its heading and remember the place. Nothing plays by
+  // itself: the screen's own text does the teaching.
   useEffect(() => {
     write(placeKey(assignmentId), String(index));
     setNudge('');
     heading.current?.focus();
     window.scrollTo?.({ top: 0 });
-    if (voice) say(narration()); else stop();
-    return () => stop();
   }, [index]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  function feedbackFor(item: LessonScreen): string {
-    if (item.kind === 'question') return answers[`${item.quiz}:${item.question}`]?.feedback ?? '';
-    return '';
-  }
   function scoreFor(stage: QuizStage) {
     const quiz = quizFor(stage);
     if (!quiz) return { correct: 0, total: 0 };
@@ -136,13 +110,6 @@ export function LessonPlayer({ assignmentId, lessonId, title, design, submission
     if (complete) return { correct: local, total: quiz.questions.length };
     const latest = attempts.data?.find((attempt) => attempt.quiz_id === quiz.id);
     return { correct: latest ? latest.feedback.filter((item) => item.correct).length : local, total: quiz.questions.length };
-  }
-  function stars(score: { correct: number; total: number }) {
-    return score.total > 0 && score.correct >= score.total ? 3 : score.correct === score.total - 1 ? 2 : 1;
-  }
-  function resultLine(item: Extract<LessonScreen, { kind: 'results' }>) {
-    const count = stars(scoreFor('end'));
-    return count === 3 ? item.lines.all : count === 2 ? item.lines.most : item.lines.few;
   }
   function summary() {
     const story = scoreFor('pre'); const final = scoreFor('end');
@@ -191,13 +158,19 @@ export function LessonPlayer({ assignmentId, lessonId, title, design, submission
         </h2>
 
         <div key={index} className="lp-body stage-pop">
-          {screen.characters?.length ? <div className="lp-characters">{screen.characters.map((picture) => <Picture key={picture.label} picture={picture} size="lg" />)}</div> : null}
+          {screen.characters?.length
+            // The figures are one picture: screen readers hear its description.
+            ? <div className="lp-characters" role="img" tabIndex={0} aria-label={`Picture: ${screen.alt ?? screen.characters.map((picture) => picture.label).join(', ')}`}>
+                {screen.characters.map((picture) => <Picture key={picture.label} picture={picture} size="lg" />)}
+              </div>
+            : screen.alt ? <p className="sr-only">Picture: {screen.alt}</p> : null}
           <div className="lp-content">
+            {screen.bubbles?.map((bubble) => <p key={bubble.text} tabIndex={0} className="lp-bubble">
+              {bubble.who && <span className="sr-only">{bubble.who} says: </span>}{bubble.text}</p>)}
             <Screen screen={screen} index={index} quiz={screen.kind === 'question' ? quizFor(screen.quiz) : undefined}
               answer={screen.kind === 'question' ? answers[`${screen.quiz}:${screen.question}`] : undefined}
-              onAnswer={(state, feedback) => { if (screen.kind === 'question') { setAnswers((current) => ({ ...current, [`${screen.quiz}:${screen.question}`]: state })); if (voice && feedback) say(feedback); } }}
+              onAnswer={(state) => { if (screen.kind === 'question') setAnswers((current) => ({ ...current, [`${screen.quiz}:${screen.question}`]: state })); }}
               onDone={(key, count) => { setDone((current) => ({ ...current, [index]: true })); if (key && count !== undefined) setTries((current) => ({ ...current, [key]: count })); setNudge(''); }}
-              onSpeak={(text) => { if (voice) say(text); }}
               design={design} encouragementSeed={index}
               results={screen.kind === 'results' ? scoreFor('end') : undefined}
               onReview={(id) => {
@@ -210,55 +183,66 @@ export function LessonPlayer({ assignmentId, lessonId, title, design, submission
               reviews={reviews} last={last} />
           </div>
         </div>
-      </div>
-
-      {/* The caption bar: the narration as text, on by default. Turned off, it
-          stays for screen readers. Listen again replays this screen only. */}
-      <div className="lp-captions">
-        <p tabIndex={0} className={cc ? 'lp-caption-text' : 'sr-only'}><span className="sr-only">Captions: </span>{narration()}{extra ? ` ${extra}` : ''}</p>
-        <div className="flex shrink-0 flex-wrap items-center gap-2">
-          <button type="button" className="lp-tool" aria-pressed={cc} onClick={() => { setCc(!cc); write('chipurobo:captions', cc ? 'off' : 'on'); }}>CC<span className="sr-only"> captions</span></button>
-          <button type="button" className="lp-tool" aria-pressed={voice} onClick={() => { const next = !voice; setVoice(next); write('chipurobo:voice', next ? 'on' : 'off'); if (!next) stop(); }}>
-            <span aria-hidden="true">{voice ? '🔊 ' : '🔇 '}</span>Voice
-          </button>
-          <button type="button" className="lp-tool" aria-label="Listen again: replay this screen's audio" onClick={listenAgain}>
-            <span aria-hidden="true">{speaking ? '🔊' : '🔈'} </span>Listen again
-          </button>
-        </div>
+        {/* The teaching text card: part of the screen, not a caption. */}
+        {screen.text && <p key={`text-${index}`} tabIndex={0} className="lp-textcard">{screen.text}</p>}
+        {screen.explanation && <Explanation key={`explain-${index}`} text={screen.explanation} listen={!!screen.listen} />}
       </div>
 
       <p role="alert" className={nudge ? 'lp-nudge' : 'sr-only'}>{nudge}</p>
       <FriendlyAlert error={saveQuiz.error ?? finish.error} />
       <Bar back={goBack} next={last ? undefined : goNext} nextDisabled={!!blocked || busy} onBlocked={() => { if (blocked) setNudge(blocked); }}
-        nextLabel={busy ? 'Saving…' : screen.nextLabel ?? (screen.kind === 'results' ? 'Finish' : 'Next')} />
+        nextLabel={busy ? 'Saving…' : screen.nextLabel ?? (screen.kind === 'results' ? 'Finish' : 'Next')} nextName={busy ? undefined : screen.nextName} />
     </div>
   );
 }
 
-function Screen({ screen, index, quiz, answer, onAnswer, onDone, onSpeak, design, encouragementSeed, results, onReview, finished, reviews, last }: {
+/** An extra teaching point, always shown as text. Its Listen button reads only
+ *  this text, and only when the learner presses it; it never plays by itself. */
+function Explanation({ text, listen }: { text: string; listen: boolean }) {
+  const [state, setState] = useState<'idle' | 'playing' | 'played'>('idle');
+  const stopVoice = useRef<(() => void) | null>(null);
+  useEffect(() => () => { stopVoice.current?.(); }, []);
+  const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in window;
+  function toggle() {
+    if (state === 'playing') { stopVoice.current?.(); stopVoice.current = null; setState('played'); return; }
+    setState('playing');
+    stopVoice.current = speak(text, () => { stopVoice.current = null; setState('played'); });
+  }
+  const label = state === 'playing' ? 'Stop' : state === 'played' ? 'Listen again' : 'Listen';
+  return <div className="lp-explain">
+    <p tabIndex={0} className="flex-1"><span className="lp-explain-title">Explanation</span>{text}</p>
+    {listen && canSpeak && <button type="button" className="lp-listen" onClick={toggle}
+      aria-label={state === 'playing' ? 'Stop reading the explanation' : state === 'played' ? 'Listen again to the explanation' : 'Listen to the explanation'}>
+      <span aria-hidden="true">{state === 'playing' ? '🔊 ' : '🔈 '}</span>{label}
+    </button>}
+  </div>;
+}
+
+function Screen({ screen, index, quiz, answer, onAnswer, onDone, design, encouragementSeed, results, onReview, finished, reviews, last }: {
   screen: LessonScreen; index: number; quiz?: LearningQuiz; answer?: QuestionState;
-  onAnswer: (state: QuestionState, feedback: string) => void; onDone: (key?: string, count?: number) => void; onSpeak: (text: string) => void;
+  onAnswer: (state: QuestionState) => void; onDone: (key?: string, count?: number) => void;
   design: LessonDesign; encouragementSeed: number; results?: { correct: number; total: number };
   onReview: (id: string) => void; finished: boolean; reviews: CompetencyEvidence[]; last: boolean;
 }) {
   switch (screen.kind) {
     case 'scene': return <>
-      {screen.bubble && <p tabIndex={0} className="lp-bubble">{screen.bubble}</p>}
       {screen.keyIdea && <div className="lp-card text-center"><p className="lp-eyebrow">Key idea</p><p tabIndex={0} className="lp-key">{screen.keyIdea}</p></div>}
       {screen.steps?.length ? <ol className="lp-steps">{screen.steps.map((step, n) => <li key={step.label} tabIndex={0} className="lp-step">
         <span className="lp-num" aria-hidden="true">{n + 1}</span><span aria-hidden="true" className="text-4xl">{step.emoji}</span>
         <span><span className="sr-only">Step {n + 1}: </span>{step.label}</span></li>)}</ol> : null}
-      {screen.pictures?.length ? <div className="lp-pictures" role="img" aria-label={screen.pictures.map((picture) => picture.label).join(', ')}>
-        {screen.pictures.map((picture) => <Picture key={picture.label} picture={picture} />)}</div> : null}
+      {screen.pictures?.length ? <div>
+        {screen.picturesTitle && <p className="lp-row-title">{screen.picturesTitle}:</p>}
+        <ul className="lp-pictures">{screen.pictures.map((picture) => <li key={picture.label} tabIndex={0}><Picture picture={picture} /></li>)}</ul>
+      </div> : null}
       {screen.tag && <p tabIndex={0} className="lp-tag">{screen.tag}</p>}
       {last && reviews[0] && <div className="lp-card"><h3 className="text-xl">Your teacher said</h3><p tabIndex={0} className="text-xl font-semibold">{reviews[0].feedback}</p></div>}
       {last && finished && <p tabIndex={0} className="lp-tag">Your teacher can see that you finished.</p>}
     </>;
     case 'video': return <VideoCard key={index} screen={screen} />;
     case 'question': return <Question key={index} screen={screen} quiz={quiz} state={answer} onAnswer={onAnswer} />;
-    case 'order': return <OrderSteps key={index} screen={screen} onDone={(count) => onDone('order', count)} onSpeak={onSpeak} />;
-    case 'bug': return <FindBug key={index} screen={screen} onDone={(count) => onDone('bug', count)} onSpeak={onSpeak} />;
-    case 'blank': return <FillBlank key={index} screen={screen} onDone={() => onDone()} onSpeak={onSpeak} />;
+    case 'order': return <OrderSteps key={index} screen={screen} onDone={(count) => onDone('order', count)} />;
+    case 'bug': return <FindBug key={index} screen={screen} onDone={(count) => onDone('bug', count)} />;
+    case 'blank': return <FillBlank key={index} screen={screen} onDone={() => onDone()} />;
     case 'talk': return <Talk key={index} screen={screen} onDone={() => onDone()} />;
     case 'encourage': {
       const text = design.encouragement[encouragementSeed % design.encouragement.length] ?? 'Well done!';
@@ -266,6 +250,7 @@ function Screen({ screen, index, quiz, answer, onAnswer, onDone, onSpeak, design
     }
     case 'results': {
       const correct = results?.correct ?? 0; const total = results?.total ?? 0;
+      // 4 correct = 3 stars, 3 correct = 2 stars, 2 or fewer = 1 star.
       const stars = correct >= total && total > 0 ? 3 : correct === total - 1 ? 2 : 1;
       const line = stars === 3 ? screen.lines.all : stars === 2 ? screen.lines.most : screen.lines.few;
       return <div className="lp-card text-center space-y-3">
@@ -273,7 +258,7 @@ function Screen({ screen, index, quiz, answer, onAnswer, onDone, onSpeak, design
         <p className="text-6xl" aria-hidden="true">{'⭐'.repeat(stars)}{'☆'.repeat(3 - stars)}</p>
         <p tabIndex={0} className="lp-big">Score: {correct} / {total}, {stars} {stars === 1 ? 'star' : 'stars'}</p>
         <p tabIndex={0} className="text-2xl font-bold">{line}</p>
-        {stars === 1 && screen.reviewTo && <button type="button" className="btn-secondary" onClick={() => onReview(screen.reviewTo!)}>Review the key ideas</button>}
+        {stars === 1 && screen.reviewTo && <button type="button" className="btn-secondary" onClick={() => onReview(screen.reviewTo!)}>Review</button>}
       </div>;
     }
   }
@@ -295,16 +280,22 @@ function VideoCard({ screen }: { screen: Extract<LessonScreen, { kind: 'video' }
   </div>;
 }
 
+/** Feedback as words with a tick or a cross, never colour or sound alone. */
+function Feedback({ text, tone, at }: { text: string; tone: 'right' | 'wrong' | 'reveal' | 'hint' | 'info'; at: RefObject<HTMLParagraphElement> }) {
+  const icon = tone === 'right' ? '✓ ' : tone === 'wrong' ? '✗ ' : tone === 'reveal' ? '★ ' : tone === 'hint' ? '💡 ' : '';
+  // tabIndex -1: when the button that was pressed goes away, focus moves here instead of being lost.
+  return <p ref={at} role="status" tabIndex={-1} className={text ? `lp-feedback is-${tone}` : 'sr-only'}>{text && <><span aria-hidden="true">{icon}</span>{text}</>}</p>;
+}
+
 function Question({ screen, quiz, state, onAnswer }: {
   screen: Extract<LessonScreen, { kind: 'question' }>; quiz?: LearningQuiz; state?: QuestionState;
-  onAnswer: (state: QuestionState, feedback: string) => void;
+  onAnswer: (state: QuestionState) => void;
 }) {
   const question = quiz?.questions.find((entry) => entry.id === screen.question);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<Error | null>(null);
   const current = state ?? { tries: 0, wrong: [] };
   const finished = !!current.outcome;
-  const group = useRef<HTMLParagraphElement>(null);
   const shown = useShowWhen(current.feedback);
   if (!quiz || !question) return <p className="text-xl font-bold">Loading the question…</p>;
   async function choose(choice: number) {
@@ -312,142 +303,187 @@ function Question({ screen, quiz, state, onAnswer }: {
     setPending(true); setError(null);
     try {
       const result: AnswerCheck = await checkQuizAnswer(quiz!.id, question!.id, choice, current.wrong.length + 1);
-      const next: QuestionState = result.correct
+      onAnswer(result.correct
         ? { tries: current.tries + 1, wrong: current.wrong, outcome: 'correct', answer: choice, feedback: result.feedback }
         : result.answer !== null
           ? { tries: current.tries + 1, wrong: [...current.wrong, choice], outcome: 'revealed', answer: result.answer, feedback: result.feedback }
-          : { tries: current.tries + 1, wrong: [...current.wrong, choice], feedback: result.feedback };
-      onAnswer(next, result.feedback);
+          : { tries: current.tries + 1, wrong: [...current.wrong, choice], feedback: result.feedback });
     } catch (caught) { setError(caught as Error); }
     finally { setPending(false); }
   }
   return <div className="space-y-4">
     <span className="lp-progress" aria-hidden="true">{screen.progress}</span>
-    <p ref={group} tabIndex={0} className="lp-question"><span className="sr-only">{screen.progress}: </span>{question.prompt}</p>
+    <p tabIndex={0} className="lp-question"><span className="sr-only">{screen.progress}: </span>{question.prompt}</p>
     <div className="grid gap-3">
       {question.choices.map((choice, n) => {
         const wrong = current.wrong.includes(n);
         const right = finished && current.answer === n;
         const mark = right ? (current.outcome === 'correct' ? 'Correct!' : 'The answer') : wrong ? 'Not quite' : '';
-        return <button key={n} type="button" className="lp-choice" data-state={right ? 'right' : wrong ? 'wrong' : undefined}
+        return <button key={n} type="button" className="lp-choice" data-state={right ? (current.outcome === 'correct' ? 'right' : 'answer') : wrong ? 'wrong' : undefined}
           aria-disabled={finished || wrong || pending || undefined} onClick={() => void choose(n)}>
           <span className="lp-letter" aria-hidden="true">{letters[n]}</span>
           <span className="flex-1">{choice}</span>
-          {mark && <span className="lp-mark"><span aria-hidden="true">{right ? '✓ ' : '✗ '}</span>{mark}</span>}
+          {mark && <span className="lp-mark"><span aria-hidden="true">{right ? (current.outcome === 'correct' ? '✓ ' : '★ ') : '✗ '}</span>{mark}</span>}
         </button>;
       })}
     </div>
-    <p ref={shown} role="status" className={current.feedback ? `lp-feedback ${current.outcome === 'correct' ? 'is-right' : current.outcome === 'revealed' ? 'is-reveal' : 'is-wrong'}` : 'sr-only'}>
-      {current.feedback && <><span aria-hidden="true">{current.outcome === 'correct' ? '✓ ' : current.outcome === 'revealed' ? '? ' : '✗ '}</span>
-        <span className="sr-only">{current.outcome === 'correct' ? 'Correct! ' : current.outcome === 'revealed' ? '' : 'Not quite. '}</span>{current.feedback}</>}
-    </p>
+    <Feedback at={shown} text={current.feedback ?? ''} tone={current.outcome === 'correct' ? 'right' : current.outcome === 'revealed' ? 'reveal' : 'wrong'} />
     <FriendlyAlert error={error} />
   </div>;
 }
 
-function OrderSteps({ screen, onDone, onSpeak }: { screen: Extract<LessonScreen, { kind: 'order' }>; onDone: (count: number) => void; onSpeak: (text: string) => void }) {
-  const [slots, setSlots] = useState<(number | null)[]>(() => screen.cards.map(() => null));
-  const [picked, setPicked] = useState<number | null>(null);
+const placeName = ['1st', '2nd', '3rd', '4th', '5th', '6th'];
+
+/** Fix the steps: select a card, then choose its place. No dragging. */
+function OrderSteps({ screen, onDone }: { screen: Extract<LessonScreen, { kind: 'order' }>; onDone: (count: number) => void }) {
+  const [places, setPlaces] = useState<(number | null)[]>(() => screen.cards.map(() => null));
+  const [selected, setSelected] = useState<number | null>(null);
   const [tries, setTries] = useState(0);
-  const [message, setMessage] = useState('');
-  const [wrongAt, setWrongAt] = useState<number | null>(null);
+  const [status, setStatus] = useState<{ text: string; tone: 'info' | 'right' | 'wrong' | 'hint' | 'reveal' }>({ text: `Choose a step card to start. ${screen.question}`, tone: 'info' });
+  const [wrongCard, setWrongCard] = useState<number | null>(null);
   const [solved, setSolved] = useState(false);
-  const [hint, setHint] = useState(false);
-  const shown = useShowWhen(message);
-  const pool = screen.start.filter((card) => !slots.includes(card));
-  const glow = tries >= 2 && !solved ? slots.findIndex((card, n) => card !== n) : -1;
-  // A hint after 10 seconds without a move.
-  useEffect(() => { if (solved) return; setHint(false); const timer = setTimeout(() => setHint(true), 10000); return () => clearTimeout(timer); }, [slots, picked, solved]);
-  function place(slot: number, card = picked) {
+  const shown = useShowWhen(status.tone === 'info' ? '' : status.text);
+  // The pressed button (Check order, Remove) goes away, so focus moves to the status.
+  const focusStatus = () => requestAnimationFrame(() => shown.current?.focus());
+  const name = (card: number) => screen.cards[card].label;
+  const pool = screen.start.filter((card) => !places.includes(card));
+  const empty = places.map((card, n) => (card === null ? placeName[n] : '')).filter(Boolean);
+  // After two wrong tries, the next correct card is outlined and its place marked.
+  const marked = tries >= 2 && !solved ? places.findIndex((card, n) => card !== n) : -1;
+  // A hint after 10 seconds with nothing selected.
+  useEffect(() => {
+    if (solved || selected !== null) return;
+    const timer = setTimeout(() => setStatus({ text: screen.hint, tone: 'hint' }), 10000);
+    return () => clearTimeout(timer);
+  }, [places, selected, solved, screen.hint]);
+
+  function select(card: number) {
     if (solved) return;
-    if (card === null) { if (slots[slot] !== null) { const next = [...slots]; next[slot] = null; setSlots(next); } return; }
-    const next = slots.map((item) => (item === card ? null : item));
-    next[slot] = card;
-    setSlots(next); setPicked(null); setWrongAt(null); setMessage('');
+    if (selected === card) { setSelected(null); setStatus({ text: `${name(card)}, not selected.`, tone: 'info' }); return; }
+    setSelected(card); setWrongCard(null);
+    setStatus({ text: `${name(card)}, selected. Choose its place${empty.length ? `: ${empty.join(', ')}` : ''}.`, tone: 'info' });
+  }
+  function choose(place: number) {
+    if (solved) return;
+    if (selected === null) {
+      if (places[place] !== null) select(places[place]!);
+      else setStatus({ text: 'Choose a step card first.', tone: 'info' });
+      return;
+    }
+    const card = selected;
+    const from = places.indexOf(card);
+    const other = places[place];
+    const next = [...places];
+    next[place] = card;
+    if (from >= 0) next[from] = other; // the two cards swap places
+    setPlaces(next); setSelected(null); setWrongCard(null);
+    let text = `${name(card)} placed ${placeName[place]}.`;
+    if (other !== null && other !== card) text += from >= 0 ? ` ${name(other)} moved to ${placeName[from]}.` : ` ${name(other)} went back to the step cards.`;
+    if (next.every((item) => item !== null)) text += ' All the places are filled. You can check the order.';
+    setStatus({ text, tone: 'info' });
+  }
+  function remove() {
+    if (selected === null || !places.includes(selected)) return;
+    setPlaces(places.map((card) => (card === selected ? null : card)));
+    setStatus({ text: `${name(selected)} is back in the step cards.`, tone: 'info' });
+    setSelected(null); focusStatus();
   }
   function check() {
-    const firstWrong = slots.findIndex((card, n) => card !== n);
+    const firstWrong = places.findIndex((card, n) => card !== n);
     const count = tries + 1;
-    setTries(count);
-    if (firstWrong < 0) { setSolved(true); setMessage(screen.success); onSpeak(screen.success); onDone(count); return; }
-    setWrongAt(firstWrong);
-    const text = count >= 2 ? screen.reveal : screen.wrong;
-    setMessage(text); onSpeak(text);
-    setSlots(slots.map((card, n) => (card === n ? card : null)));
+    setTries(count); setSelected(null);
+    focusStatus();
+    if (firstWrong < 0) { setSolved(true); setStatus({ text: screen.success, tone: 'right' }); onDone(count); return; }
+    const card = places[firstWrong]!;
+    setWrongCard(card);
+    setStatus({ text: `${name(card)} ${screen.wrong}${count >= 2 ? ` ${screen.reveal}` : ''}`, tone: 'wrong' });
+    // Cards in the wrong places go back; correct cards stay.
+    setPlaces(places.map((item, n) => (item === n ? item : null)));
   }
-  const full = slots.every((card) => card !== null);
+  const full = places.every((card) => card !== null);
+  const selectedPlaced = selected !== null && places.includes(selected);
   return <div className="space-y-5">
-    <p className="lp-hint-key">Keyboard: press Enter on a card, then Enter on a slot. With a mouse, you can drag.</p>
+    <p tabIndex={0} className="lp-instruction">{screen.instruction}</p>
     <div>
-      <h3 className="lp-row-title">Mixed-up steps</h3>
+      <h3 className="lp-row-title">Step cards</h3>
       <div className="lp-cards">
-        {pool.length ? pool.map((card) => <button key={card} type="button" draggable className="lp-card-btn" aria-pressed={picked === card}
-          data-glow={glow >= 0 && card === glow || undefined}
-          onDragStart={(event: DragEvent) => { event.dataTransfer.setData('text/plain', String(card)); setPicked(card); }}
-          onClick={() => setPicked(picked === card ? null : card)}>
+        {pool.length ? pool.map((card) => <button key={card} type="button" className="lp-card-btn" aria-pressed={selected === card}
+          data-glow={marked >= 0 && card === marked || undefined} data-state={wrongCard === card ? 'wrong' : undefined} onClick={() => select(card)}>
           <span aria-hidden="true" className="text-4xl">{screen.cards[card].emoji}</span>
-          <span><span className="sr-only">Card: </span>{screen.cards[card].label}</span>
-        </button>) : <p className="text-xl font-semibold">All the cards are in the slots.</p>}
+          <span>{screen.cards[card].label}</span>
+          {selected === card && <span className="lp-pill">Selected</span>}
+          {wrongCard === card && <span className="lp-pill is-wrong"><span aria-hidden="true">✗ </span>Not in the right place</span>}
+          {marked >= 0 && card === marked && <span className="lp-pill is-glow">Goes in the {placeName[marked]} place</span>}
+        </button>) : <p className="text-xl font-semibold">All the cards are in places.</p>}
       </div>
     </div>
     <div>
-      <h3 className="lp-row-title">Your answer</h3>
+      <h3 className="lp-row-title">Places</h3>
       <ol className="lp-slots">
-        {slots.map((card, n) => <li key={n}>
-          <button type="button" className="lp-slot" data-state={solved ? 'right' : wrongAt === n ? 'wrong' : undefined}
-            onDragOver={(event) => event.preventDefault()}
-            onDrop={(event) => { event.preventDefault(); place(n, Number(event.dataTransfer.getData('text/plain'))); }}
-            onClick={() => place(n)}>
-            <span className="lp-num" aria-hidden="true">{n + 1}</span>
+        {places.map((card, n) => <li key={n}>
+          <button type="button" className="lp-slot" aria-pressed={card !== null && selected === card}
+            data-state={solved ? 'right' : card === null ? (selected !== null ? 'ready' : undefined) : 'filled'} data-glow={n === marked || undefined}
+            onClick={() => choose(n)}>
+            <span className="lp-place-name">{placeName[n]} place<span className="sr-only">,</span></span>
             {card === null
-              ? <span><span className="sr-only">Slot {n + 1}, </span>empty</span>
-              : <span className="flex items-center gap-2"><span aria-hidden="true" className="text-3xl">{screen.cards[card].emoji}</span><span><span className="sr-only">Slot {n + 1}: </span>{screen.cards[card].label}</span></span>}
-            {solved && <span className="lp-mark"><span aria-hidden="true">✓</span><span className="sr-only">Correct</span></span>}
+              ? <span className="lp-place-empty">{n === marked ? 'Marked: the outlined card goes here' : selected !== null ? 'Place here' : 'Empty'}</span>
+              : <span className="flex flex-1 items-center gap-2"><span aria-hidden="true" className="text-3xl">{screen.cards[card].emoji}</span><span>{screen.cards[card].label}</span></span>}
+            {card !== null && selected === card && <span className="lp-pill">Selected</span>}
+            {solved && <span className="lp-mark"><span aria-hidden="true">✓ </span>Correct</span>}
           </button>
         </li>)}
       </ol>
     </div>
-    {!solved && <button type="button" className="btn-play" aria-disabled={!full || undefined} onClick={() => { if (full) check(); }}>Check my steps</button>}
-    <p ref={shown} role="status" className={message ? `lp-feedback ${solved ? 'is-right' : 'is-wrong'}` : 'sr-only'}>
-      {message && <><span aria-hidden="true">{solved ? '✓ ' : '✗ '}</span>{message}</>}
-    </p>
-    {hint && !solved && <p role="status" className="lp-hint"><span aria-hidden="true">💡 </span>{screen.hint}</p>}
+    <div className="flex flex-wrap gap-3">
+      {selectedPlaced && <button type="button" className="btn-secondary" onClick={remove}>Remove {name(selected!)}</button>}
+      {full && !solved && <button type="button" className="btn-play" onClick={check}>Check order</button>}
+    </div>
+    <Feedback at={shown} text={status.text} tone={status.tone} />
+    {solved && <p tabIndex={0} className="lp-textcard">{screen.successText}</p>}
   </div>;
 }
 
-function FindBug({ screen, onDone, onSpeak }: { screen: Extract<LessonScreen, { kind: 'bug' }>; onDone: (count: number) => void; onSpeak: (text: string) => void }) {
+function FindBug({ screen, onDone }: { screen: Extract<LessonScreen, { kind: 'bug' }>; onDone: (count: number) => void }) {
   const [tries, setTries] = useState(0);
   const [wrong, setWrong] = useState<number[]>([]);
   const [found, setFound] = useState(false);
-  const message = found ? screen.correct : wrong.length ? screen.incorrect : '';
+  const [idle, setIdle] = useState(false);
+  const message = found ? screen.correct : wrong.length ? screen.incorrect : idle ? screen.noTouch : '';
   const shown = useShowWhen(`${message}${wrong.length}`);
+  // After 10 seconds with no choice, the instruction shows again.
+  useEffect(() => { if (found || tries) return; const timer = setTimeout(() => setIdle(true), 10000); return () => clearTimeout(timer); }, [found, tries]);
   function pick(n: number) {
     if (found) return;
     const count = tries + 1; setTries(count);
-    if (n === screen.bug) { setFound(true); onSpeak(screen.correct); onDone(count); } else { setWrong([...wrong, n]); onSpeak(screen.incorrect); }
+    if (n === screen.bug) { setFound(true); onDone(count); } else if (!wrong.includes(n)) setWrong([...wrong, n]);
   }
   return <div className="space-y-4">
+    <p tabIndex={0} className="lp-question">{screen.question}</p>
     <ol className="grid gap-3">{screen.lines.map((line, n) => <li key={line}>
       <button type="button" className="lp-choice" data-state={found && n === screen.bug ? 'bug' : wrong.includes(n) ? 'fine' : undefined} onClick={() => pick(n)}>
         <span className="lp-letter" aria-hidden="true">{n + 1}</span><span className="flex-1"><span className="sr-only">Step {n + 1}: </span>{line}</span>
         {found && n === screen.bug && <span className="lp-mark"><span aria-hidden="true">🐞 </span>The bug</span>}
         {wrong.includes(n) && <span className="lp-mark"><span aria-hidden="true">✓ </span>This step is fine</span>}
       </button></li>)}</ol>
-    <p ref={shown} role="status" className={message ? `lp-feedback ${found ? 'is-right' : 'is-wrong'}` : 'sr-only'}>{message && <><span aria-hidden="true">{found ? '✓ ' : '✗ '}</span>{message}</>}</p>
+    <Feedback at={shown} text={message} tone={found ? 'right' : wrong.length ? 'wrong' : 'hint'} />
   </div>;
 }
 
-function FillBlank({ screen, onDone, onSpeak }: { screen: Extract<LessonScreen, { kind: 'blank' }>; onDone: () => void; onSpeak: (text: string) => void }) {
+function FillBlank({ screen, onDone }: { screen: Extract<LessonScreen, { kind: 'blank' }>; onDone: () => void }) {
   const [wrong, setWrong] = useState<number[]>([]);
   const [right, setRight] = useState(false);
-  const filled = right ? screen.line.replace('______', screen.choices[screen.answer]) : screen.line;
+  const filled = screen.line.replace('______', screen.choices[screen.answer]);
+  const [before, after = ''] = screen.line.split('______');
   const shown = useShowWhen(right || wrong.length ? `${right}${wrong.length}` : '');
   function pick(n: number) {
     if (right || wrong.includes(n)) return;
-    if (n === screen.answer) { setRight(true); onSpeak(screen.correct); onDone(); } else { setWrong([...wrong, n]); onSpeak(screen.incorrect); }
+    if (n === screen.answer) { setRight(true); onDone(); } else setWrong([...wrong, n]);
   }
   return <div className="space-y-4">
-    <p tabIndex={0} className="lp-question" data-state={right ? 'right' : undefined}>{filled}</p>
+    <p tabIndex={0} className="lp-question">{screen.question}</p>
+    <p tabIndex={0} className="lp-line" data-state={right ? 'right' : undefined}>
+      {right ? <><span aria-hidden="true">✓ </span>{filled}</> : <>{before}<span className="lp-blank"><span className="sr-only">blank</span></span>{after}</>}
+    </p>
     <div className="grid gap-3">{screen.choices.map((choice, n) => {
       const mark = right && n === screen.answer ? 'Correct!' : wrong.includes(n) ? 'Not quite' : '';
       return <button key={choice} type="button" className="lp-choice" data-state={right && n === screen.answer ? 'right' : wrong.includes(n) ? 'wrong' : undefined}
@@ -455,9 +491,7 @@ function FillBlank({ screen, onDone, onSpeak }: { screen: Extract<LessonScreen, 
         <span className="lp-letter" aria-hidden="true">{letters[n]}</span><span className="flex-1">{choice}</span>
         {mark && <span className="lp-mark"><span aria-hidden="true">{mark === 'Correct!' ? '✓ ' : '✗ '}</span>{mark}</span>}
       </button>; })}</div>
-    <p ref={shown} role="status" className={right || wrong.length ? `lp-feedback ${right ? 'is-right' : 'is-wrong'}` : 'sr-only'}>
-      {(right || wrong.length > 0) && <><span aria-hidden="true">{right ? '✓ ' : '✗ '}</span>{right ? screen.correct : screen.incorrect}</>}
-    </p>
+    <Feedback at={shown} text={right ? screen.correct : wrong.length ? screen.incorrect : ''} tone={right ? 'right' : 'wrong'} />
   </div>;
 }
 
@@ -470,9 +504,10 @@ function Talk({ screen, onDone }: { screen: Extract<LessonScreen, { kind: 'talk'
     return () => clearTimeout(timer);
   }, [left]); // eslint-disable-line react-hooks/exhaustive-deps
   return <div className="space-y-4">
-    <p tabIndex={0} className="lp-bubble">{screen.question}</p>
+    {screen.question && <p tabIndex={0} className="lp-question">{screen.question}</p>}
     {screen.pictures?.length ? <ol className="lp-steps">{screen.pictures.map((picture) => <li key={picture.label} tabIndex={0} className="lp-step">
       <span aria-hidden="true" className="text-4xl">{picture.emoji}</span><span>{picture.label}</span></li>)}</ol> : null}
+    {screen.tag && <p tabIndex={0} className="lp-tag">{screen.tag}</p>}
     {screen.waitSeconds ? (left > 0
       ? <div className="flex flex-wrap items-center gap-3">
           <p className="text-xl font-bold" aria-live="off">Next is ready in {left} seconds.</p>
@@ -481,4 +516,3 @@ function Talk({ screen, onDone }: { screen: Extract<LessonScreen, { kind: 'talk'
       : <p className="text-xl font-bold">When you are ready, press Next.</p>) : null}
   </div>;
 }
-

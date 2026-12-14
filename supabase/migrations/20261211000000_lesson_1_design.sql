@@ -103,9 +103,14 @@ set title = 'What is Programming? Amina, Her Robot and the Chai',
       "label": "Chipu"
      }
     ],
-    "bubble": "Hello! I'm Chipu, your friend!",
     "tag": "Lesson 1: What is Programming?",
-    "say": "Hello! I'm Chipu, your friend! Welcome to your first programming lesson."
+    "bubbles": [
+     {
+      "who": "Chipu",
+      "text": "Hello! I'm Chipu, your friend! Welcome to your first programming lesson."
+     }
+    ],
+    "alt": "Welcome screen. Chipu, the black and green ChipuRobo robot, waves next to a speech bubble saying Hello! I'm Chipu, your friend! Welcome to your first programming lesson. A title card reads Lesson 1: What is Programming?"
    },
    {
     "kind": "scene",
@@ -117,7 +122,6 @@ set title = 'What is Programming? Amina, Her Robot and the Chai',
       "label": "Chipu"
      }
     ],
-    "bubble": "Programming = giving a computer or a robot a list of steps to follow.",
     "pictures": [
      {
       "emoji": "📋",
@@ -132,12 +136,19 @@ set title = 'What is Programming? Amina, Her Robot and the Chai',
       "label": "A computer"
      }
     ],
-    "say": "Today we are going to learn about programming! Programming means giving a computer or a robot a list of steps to follow. A robot or a computer cannot guess what to do. It needs us to tell it, step by step."
+    "bubbles": [
+     {
+      "who": "Chipu",
+      "text": "Programming = giving a computer or a robot a list of steps to follow."
+     }
+    ],
+    "text": "A robot or a computer cannot guess what to do. It needs us to tell it, step by step.",
+    "alt": "Chipu looks surprised on the left. A speech bubble says Programming means giving a computer or a robot a list of steps to follow. A numbered list of steps has an arrow to Amina's orange robot and to a computer, each with a label."
    },
    {
     "kind": "scene",
     "activity": "intro",
-    "banner": "Today you will help Amina and her robot!",
+    "banner": "Today you will help Amina and her robot make chai!",
     "characters": [
      {
       "emoji": "👧🏾",
@@ -153,7 +164,8 @@ set title = 'What is Programming? Amina, Her Robot and the Chai',
      }
     ],
     "nextLabel": "Start",
-    "say": "This is Amina. This is her robot. And today, YOU are going to help them make chai! Are you ready? Press Start!"
+    "nextName": "Start lesson",
+    "alt": "Amina, her orange robot and Chipu stand together on the grass with name labels Amina, Her robot and Chipu. A banner says Today you will help Amina and her robot make chai! A green Start button pulses on the right; it also works with the Enter key."
    },
    {
     "kind": "scene",
@@ -169,11 +181,14 @@ set title = 'What is Programming? Amina, Her Robot and the Chai',
       "label": "Her robot"
      }
     ],
-    "bubble": "“I want to make chai!”",
     "pictures": [
      {
       "emoji": "🥛",
       "label": "Milk"
+     },
+     {
+      "emoji": "🍬",
+      "label": "Sugar"
      },
      {
       "emoji": "🫖",
@@ -182,13 +197,17 @@ set title = 'What is Programming? Amina, Her Robot and the Chai',
      {
       "emoji": "🍃",
       "label": "Tea leaves"
-     },
-     {
-      "emoji": "🍬",
-      "label": "Sugar"
      }
     ],
-    "say": "It is a sunny morning. Amina wants to make chai for her family. On the counter she has milk, a kettle, tea leaves and sugar. She also has her robot to help. “I want to make chai!” says Amina."
+    "bubbles": [
+     {
+      "who": "Amina",
+      "text": "“I want to make chai!”"
+     }
+    ],
+    "picturesTitle": "On the counter",
+    "text": "It is a sunny morning. Amina wants to make chai for her family. She has milk, a kettle, tea leaves, sugar and her robot to help.",
+    "alt": "Kitchen scene. Amina stands on the left with a speech bubble saying I want to make chai! Her robot stands beside her. On the counter are a milk carton, a blue kettle, tea leaves and a sugar jar."
    },
    {
     "kind": "scene",
@@ -204,14 +223,23 @@ set title = 'What is Programming? Amina, Her Robot and the Chai',
       "label": "Her robot"
      }
     ],
-    "bubble": "“Robot, make chai!”",
-    "tag": "I don't know how!",
-    "say": "“Robot, make chai!” says Amina. But the robot does not move. It does not know how to make chai! A robot cannot guess. It can only do what we tell it to do."
+    "bubbles": [
+     {
+      "who": "Amina",
+      "text": "“Robot, make chai!”"
+     },
+     {
+      "who": "Robot",
+      "text": "I don't know how!"
+     }
+    ],
+    "text": "But the robot does not move. A robot cannot guess. It can only do what we tell it to do.",
+    "alt": "Kitchen scene. Amina points at her robot and says Robot, make chai! The robot has a confused face with question marks above it and a label saying I don't know how!"
    },
    {
     "kind": "scene",
     "activity": "story",
-    "banner": "Amina's chai steps",
+    "banner": "Amina wrote these steps for the robot",
     "steps": [
      {
       "emoji": "♨️",
@@ -223,15 +251,17 @@ set title = 'What is Programming? Amina, Her Robot and the Chai',
      },
      {
       "emoji": "🥛",
-      "label": "Add the milk and sugar"
+      "label": "Add milk and sugar"
      },
      {
       "emoji": "☕",
-      "label": "Pour the chai into the cup"
+      "label": "Pour chai into the cup"
      }
     ],
     "tag": "Do the steps in order!",
-    "say": "So Amina wrote down some steps for the robot. Step one: boil the water. Step two: add the tea leaves. Step three: add the milk and sugar. Step four: pour the chai into the cup."
+    "explanation": "Each step is short and clear, so the robot knows exactly what to do next.",
+    "alt": "A green chalkboard titled Amina wrote these steps for the robot shows four chai steps as numbered cards joined by arrows: 1 Boil the water, 2 Add the tea leaves, 3 Add milk and sugar, 4 Pour chai into the cup. Card 2 is highlighted. Amina and the robot stand below.",
+    "listen": true
    },
    {
     "kind": "video",
@@ -241,7 +271,19 @@ set title = 'What is Programming? Amina, Her Robot and the Chai',
     "file": null,
     "watch": "Amina reads her four chai steps to Robot, and Robot follows them one at a time until the chai is perfect.",
     "transcript": "Amina reads her four chai steps to Robot. Robot follows them one at a time: boil the water, add the tea leaves, add the milk and sugar, and pour into the cup, until the chai is perfect. A robot needs clear steps, and it follows them exactly, in the order they are given.",
-    "say": "Now, let's see how Amina explains the steps to Robot!"
+    "characters": [
+     {
+      "emoji": "chipu",
+      "label": "Chipu"
+     }
+    ],
+    "bubbles": [
+     {
+      "who": "Chipu",
+      "text": "Now, let's see how Amina explains the steps to Robot!"
+     }
+    ],
+    "alt": "Video cover card for Chai Making – Till It's Perfect Chai. Chipu points to the video and says: Now, let's see how Amina explains the steps to Robot! A large Play button sits on a still picture, with Play, Replay, Back 10 seconds, Captions and Sign language controls."
    },
    {
     "kind": "scene",
@@ -268,15 +310,16 @@ set title = 'What is Programming? Amina, Her Robot and the Chai',
      },
      {
       "emoji": "🥛",
-      "label": "Add the milk and sugar"
+      "label": "Add milk and sugar"
      },
      {
       "emoji": "☕",
-      "label": "Pour the chai into the cup"
+      "label": "Pour chai into the cup"
      }
     ],
     "tag": "All 4 steps in order ✓",
-    "say": "Just like in the video! The robot did step one. Then step two. Then step three. Then step four. Every step was done in the right order, and now there is a lovely cup of chai! Hooray!"
+    "text": "Just like in the video! The robot did step 1, then 2, then 3, then 4. Every step was in the right order, so there is a lovely cup of chai!",
+    "alt": "Kitchen scene. The robot holds up a steaming pink cup of chai and Amina cheers with sparkles around them. A green label says Perfect chai! Number circles 1 to 4 are all lit with the text All 4 steps in order."
    },
    {
     "kind": "scene",
@@ -291,7 +334,7 @@ set title = 'What is Programming? Amina, Her Robot and the Chai',
     "pictures": [
      {
       "emoji": "☕",
-      "label": "Step 4: Pour the chai into the cup"
+      "label": "Step 4: Pour chai into the cup"
      },
      {
       "emoji": "♨️",
@@ -303,11 +346,12 @@ set title = 'What is Programming? Amina, Her Robot and the Chai',
      },
      {
       "emoji": "🥛",
-      "label": "Step 3: Add the milk and sugar"
+      "label": "Step 3: Add milk and sugar"
      }
     ],
     "tag": "Step 4 came first, so no chai!",
-    "say": "But what if the steps are in the wrong order? Look! The robot poured the chai first, before it made any chai. Oh no! The robot does exactly what the steps say, in the order they are given. That is why the order is so important."
+    "text": "The robot poured first, before any chai was made. It does exactly what the steps say, in the order they are given. That is why the order matters.",
+    "alt": "Kitchen scene. The step cards are mixed up in the order 4, 1, 2, 3. The robot looks sad next to a cup of cold water with tea leaves floating in it. A red label says Wrong order! The bottom text says Step 4 came first, so no chai!"
    },
    {
     "kind": "scene",
@@ -320,7 +364,8 @@ set title = 'What is Programming? Amina, Her Robot and the Chai',
      }
     ],
     "keyIdea": "A program is a list of steps in the right order.",
-    "say": "Here is something very important to remember. A program is a list of steps in the right order. Amina's chai steps were a program!"
+    "text": "Amina's chai steps were a program!",
+    "alt": "Key idea screen. Chipu smiles on the left. A card says KEY IDEA: A program is a list of steps in the right order, with numbered circles 1, 2, 3, 4 joined by arrows and a glowing lightbulb."
    },
    {
     "kind": "question",
@@ -335,7 +380,7 @@ set title = 'What is Programming? Amina, Her Robot and the Chai',
     "quiz": "pre",
     "question": "q1",
     "progress": "Question 1 of 3",
-    "say": "Let's see what you remember about the story! Question one."
+    "alt": "Chipu looks thoughtful."
    },
    {
     "kind": "question",
@@ -350,7 +395,7 @@ set title = 'What is Programming? Amina, Her Robot and the Chai',
     "quiz": "pre",
     "question": "q2",
     "progress": "Question 2 of 3",
-    "say": "Question two."
+    "alt": "Amina's robot looks confused."
    },
    {
     "kind": "question",
@@ -365,7 +410,7 @@ set title = 'What is Programming? Amina, Her Robot and the Chai',
     "quiz": "pre",
     "question": "q3",
     "progress": "Question 3 of 3",
-    "say": "Question three."
+    "alt": "A cup of cold water with tea leaves floating in it."
    },
    {
     "kind": "encourage",
@@ -377,8 +422,8 @@ set title = 'What is Programming? Amina, Her Robot and the Chai',
       "label": "Chipu"
      }
     ],
-    "saved": "Story quiz saved",
-    "say": "Very good!"
+    "saved": "Story quiz saved.",
+    "alt": "Story quiz complete. Chipu cheers beside a large card that says Very good! with three stars and a tick. Small text says Story quiz saved. Next activity loading, with a progress bar."
    },
    {
     "kind": "order",
@@ -401,7 +446,7 @@ set title = 'What is Programming? Amina, Her Robot and the Chai',
      },
      {
       "emoji": "🥛",
-      "label": "Add the milk and sugar"
+      "label": "Add milk and sugar"
      },
      {
       "emoji": "☕",
@@ -415,10 +460,13 @@ set title = 'What is Programming? Amina, Her Robot and the Chai',
      1
     ],
     "hint": "Which step happens first in the story? Which step comes next?",
-    "success": "Brilliant! The steps are in the right order. Boil the water. Add the tea leaves. Add the milk and sugar. Pour the chai into the cup. The robot made perfect chai!",
-    "wrong": "Oops! The robot got stuck. One of the steps is in the wrong place. Try again!",
-    "reveal": "Look at the glowing card. It goes in the next empty slot. Which step must come before it?",
-    "say": "Oh no! The robot has mixed up the steps for making chai. Can you help? Put the cards into the slots in the right order. Which step comes first?"
+    "success": "The steps are in the right order!",
+    "wrong": "is not in the right place. Oops! The robot got stuck. Try again!",
+    "reveal": "Look at the outlined card. Its correct place is marked. Which step must come before it?",
+    "instruction": "Select a card, then choose its place: 1st, 2nd, 3rd or 4th.",
+    "question": "Which step comes first?",
+    "successText": "Brilliant! Boil the water, add the tea leaves, add milk and sugar, pour the chai into the cup. The robot made perfect chai!",
+    "alt": "The robot looks confused, with question marks above it."
    },
    {
     "kind": "scene",
@@ -445,15 +493,21 @@ set title = 'What is Programming? Amina, Her Robot and the Chai',
      },
      {
       "emoji": "🥛",
-      "label": "Add the milk and sugar"
+      "label": "Add milk and sugar"
      },
      {
       "emoji": "☕",
-      "label": "Pour the chai into the cup"
+      "label": "Pour chai into the cup"
      }
     ],
-    "bubble": "You can't pour chai before you make it!",
-    "say": "Why does the order matter? You cannot pour the chai before you have made it! Each step needs the step before it. When the steps are in the right order, the robot gets it right."
+    "bubbles": [
+     {
+      "who": "Chipu",
+      "text": "You can't pour chai before you make it!"
+     }
+    ],
+    "text": "When the steps are in the right order, the robot gets it right.",
+    "alt": "Why order matters. Chipu stands next to Amina's robot. Cards 1 to 4 pulse one after another with arrows between them, and card 3 is glowing now. A banner says Each step needs the step before it."
    },
    {
     "kind": "video",
@@ -463,7 +517,19 @@ set title = 'What is Programming? Amina, Her Robot and the Chai',
     "file": null,
     "watch": "Chipu shows Robot making chai twice. First the steps are mixed up and Robot gets only cold water. Then the steps are in the right order, and Robot makes perfect chai.",
     "transcript": "Chipu shows Robot making chai twice. First the steps are mixed up: Robot pours first and gets only cold water. Then the steps are in the right order, and Robot makes perfect chai. The same steps in a different order give a different result, so the order of instructions matters.",
-    "say": "Let's watch what happens when the order changes!"
+    "characters": [
+     {
+      "emoji": "chipu",
+      "label": "Chipu"
+     }
+    ],
+    "bubbles": [
+     {
+      "who": "Chipu",
+      "text": "Let's watch what happens when the order changes!"
+     }
+    ],
+    "alt": "Video cover card for Why the Order Matters. Chipu points to the video and says: Let's watch what happens when the order changes! A large Play button sits on a still picture, with Play, Replay, Back 10 seconds, Captions and Sign language controls."
    },
    {
     "kind": "encourage",
@@ -475,8 +541,8 @@ set title = 'What is Programming? Amina, Her Robot and the Chai',
       "label": "Chipu"
      }
     ],
-    "saved": "Fix the steps saved",
-    "say": "Excellent!"
+    "saved": "Fix the steps saved.",
+    "alt": "Fix the steps complete. Chipu cheers next to a card that says Excellent! with a row of four green ticks. Small text says Fix the steps saved."
    },
    {
     "kind": "scene",
@@ -503,12 +569,13 @@ set title = 'What is Programming? Amina, Her Robot and the Chai',
      }
     ],
     "tag": "A bug is a mistake in a program.",
-    "say": "Uh-oh! Look who is on the computer! This little bug is not a real insect. In programming, a bug is a mistake in a program or in a set of instructions."
+    "text": "This little bug is not a real insect. In programming, a bug is a mistake in a program or in a set of instructions.",
+    "alt": "Night blue screen. A computer monitor shows coloured lines of instructions with a cute red ladybug crawling on it and a magnifying glass over the bug. Chipu looks surprised on the left. A label says A bug is a mistake in a program."
    },
    {
     "kind": "bug",
     "activity": "bug",
-    "banner": "Find the line with the bug!",
+    "banner": "Tap the line with the bug!",
     "characters": [
      {
       "emoji": "chipu",
@@ -518,13 +585,15 @@ set title = 'What is Programming? Amina, Her Robot and the Chai',
     "lines": [
      "Boil the water.",
      "Add the tea leaves.",
-     "Add the milk and sugar.",
+     "Add milk and sugar.",
      "Pour the chai into the shoe."
     ],
     "bug": 3,
     "correct": "You found it! You cannot pour chai into a shoe!",
-    "incorrect": "Hmm, that step is fine. Listen again and find the silly step.",
-    "say": "Amina gave the robot these steps, but there is a bug! Listen carefully. Step one: boil the water. Step two: add the tea leaves. Step three: add the milk and sugar. Step four: pour the chai into the shoe. Which step has the bug? Choose it!"
+    "incorrect": "That step is fine. Read the steps again and find the silly step.",
+    "question": "Which step has the bug?",
+    "noTouch": "Tap the step that has the bug.",
+    "alt": "A bug and a magnifying glass wiggle beside the steps."
    },
    {
     "kind": "blank",
@@ -536,16 +605,17 @@ set title = 'What is Programming? Amina, Her Robot and the Chai',
       "label": "Her robot"
      }
     ],
-    "line": "Pour the chai into ______.",
+    "line": "Step 4: Pour the chai into ______.",
     "choices": [
      "the cup",
      "the shoe",
      "the bin"
     ],
     "answer": 0,
-    "correct": "Yes! Into the cup! The bug is fixed. Bye bye, bug!",
-    "incorrect": "Hmm, not there! Where do we drink chai from? Try again!",
-    "say": "Now let's fix the bug! Where should the robot pour the chai? A: the cup. B: the shoe. C: the bin."
+    "correct": "Correct! Into the cup! The bug is fixed. Bye bye, bug!",
+    "incorrect": "Not there! Where do we drink chai from? Try again!",
+    "question": "Where should the robot pour the chai?",
+    "alt": "A steaming cup of chai, and the bug ready to fly away."
    },
    {
     "kind": "scene",
@@ -572,7 +642,8 @@ set title = 'What is Programming? Amina, Her Robot and the Chai',
      }
     ],
     "tag": "Fixing bugs is called debugging.",
-    "say": "Great bug hunting! Programmers find and fix bugs all the time. First, find the bug. Then, fix it. Then, test it to check that it works. Fixing bugs is called debugging. Even expert programmers make bugs. It is a normal part of programming!"
+    "text": "Programmers find and fix bugs all the time. Even expert programmers make bugs. It is a normal part of programming!",
+    "alt": "Debugging summary. Chipu smiles on the left. A banner says Programmers find and fix bugs! Three numbered cards: 1 Find it with a magnifier and bug, 2 Fix it with a wrench, 3 Test it with a green tick. A label says Fixing bugs is called debugging."
    },
    {
     "kind": "encourage",
@@ -584,8 +655,8 @@ set title = 'What is Programming? Amina, Her Robot and the Chai',
       "label": "Chipu"
      }
     ],
-    "saved": "Bug activity saved",
-    "say": "Well done!"
+    "saved": "Bug activity saved.",
+    "alt": "Find the bug complete. Chipu cheers next to a card that says Well done! The ladybug waves goodbye. Small text says Bug activity saved."
    },
    {
     "kind": "talk",
@@ -605,8 +676,18 @@ set title = 'What is Programming? Amina, Her Robot and the Chai',
       "label": "Friend 2"
      }
     ],
-    "question": "Why do instructions need to be in the right order?",
-    "say": "It's time to talk with a friend! Turn to the person next to you. Why do instructions need to be in the right order? Share your ideas."
+    "bubbles": [
+     {
+      "who": "Friend 1",
+      "text": "Why do instructions need to be in the right order?"
+     },
+     {
+      "who": "Friend 2",
+      "text": "Hmm… what about the chai?"
+     }
+    ],
+    "tag": "Turn to a friend and share your ideas!",
+    "alt": "Talk with a friend. A banner says Talk with a friend. Two children face each other with speech bubbles: Why do steps need an order? and Hmm, what about the chai? Chipu stands between them. A timer ring set by the teacher is in the corner, and a label says Turn to a friend and share your ideas!"
    },
    {
     "kind": "talk",
@@ -615,31 +696,32 @@ set title = 'What is Programming? Amina, Her Robot and the Chai',
     "pictures": [
      {
       "emoji": "🧦",
-      "label": "Getting dressed: socks, then shoes"
+      "label": "Getting dressed: 1 socks, 2 shoes"
      },
      {
       "emoji": "🪥",
-      "label": "Brushing teeth: paste, then brush"
+      "label": "Brushing teeth: 1 paste, 2 brush"
      },
      {
       "emoji": "🌱",
-      "label": "Growing a plant: seed, then sprout"
+      "label": "Growing a plant: 1 seed in a pot, 2 sprout"
      }
     ],
-    "question": "Can you think of more?",
-    "say": "Steps in order are everywhere! First we put on our socks, then our shoes. First we put paste on the brush, then we brush our teeth. First we plant a seed, then it grows. Can you think of more things you do in order? Tell your friend."
+    "tag": "Can you think of more?",
+    "text": "Steps in order are everywhere! Can you think of more things you do in order? Tell your friend.",
+    "alt": "Steps in everyday life. A banner asks Where else do steps need an order? Three picture cards each show step 1 then step 2: Getting dressed (socks, then shoes), Brushing teeth (paste, then brush), Growing a plant (seed in a pot, then a sprout). A button says Can you think of more?"
    },
    {
     "kind": "talk",
     "activity": "talk",
-    "banner": "What if the order is wrong?",
+    "banner": "Talk with a friend",
     "characters": [
      {
       "emoji": "chipu",
       "label": "Chipu"
      }
     ],
-    "question": "What would happen if you put your shoes on before your socks?",
+    "question": "What if the order is wrong?",
     "pictures": [
      {
       "emoji": "👟",
@@ -647,7 +729,10 @@ set title = 'What is Programming? Amina, Her Robot and the Chai',
      }
     ],
     "waitSeconds": 30,
-    "say": "What would happen if you put your shoes on before your socks? That would be funny! Talk about it with your friend. When you are ready, press Next."
+    "tag": "Talk with your friend. Share your ideas with the class.",
+    "explanation": "Computers are the same: if the steps are in the wrong order, the result comes out wrong.",
+    "alt": "What if the order is wrong? Chipu has a thinking face on the left. A large question reads What if the order is wrong? A funny picture shows a shoe on a foot with a sock pulled over the top. A note says Share your ideas with the class and a Next button appears.",
+    "listen": true
    },
    {
     "kind": "scene",
@@ -667,7 +752,8 @@ set title = 'What is Programming? Amina, Her Robot and the Chai',
       "label": "Today: Laptops and phones"
      }
     ],
-    "say": "Let's travel back in time! More than 180 years ago, a woman called Ada Lovelace wrote the first instructions for a machine with gears. Many people call her the first programmer. Later, in the 1950s, computers were as big as a room! Today, computers are small enough to carry in a bag, and even in a pocket."
+    "text": "Ada Lovelace wrote instructions for a machine with gears more than 180 years ago. Many people call her the first programmer. Today, computers fit in a bag or a pocket.",
+    "alt": "How programming began. A banner asks How did programming begin? Three time panels: 1840s with a machine with gears and a punch card, labelled Ada Lovelace wrote the first instructions; 1950s with a computer as big as a room; Today with a laptop and a phone. The 1840s panel is highlighted."
    },
    {
     "kind": "scene",
@@ -683,17 +769,18 @@ set title = 'What is Programming? Amina, Her Robot and the Chai',
       "label": "Her robot"
      }
     ],
-    "pictures": [
+    "bubbles": [
      {
-      "emoji": "💻",
-      "label": "Amina: I write the steps."
+      "who": "Amina",
+      "text": "I write the steps."
      },
      {
-      "emoji": "🤖",
-      "label": "Robot: I follow them exactly!"
+      "who": "Robot",
+      "text": "I follow them exactly!"
      }
     ],
-    "say": "But computers cannot think by themselves. People write instructions for them. These people are called programmers. Just like Amina writes steps for her robot, programmers write steps for computers. The computer follows the steps exactly, in the order they are written."
+    "text": "Computers cannot think by themselves. People who write instructions for computers are called programmers. The computer follows the steps exactly, in order.",
+    "alt": "People write instructions. Amina stands at a laptop with coloured lines of code and says I write the steps. Instruction cards 1, 2 and 3 travel along an arrow to the robot, who says I follow them exactly! A banner says People write instructions. Computers follow them."
    },
    {
     "kind": "scene",
@@ -723,12 +810,13 @@ set title = 'What is Programming? Amina, Her Robot and the Chai',
       "label": "Traffic light"
      }
     ],
-    "say": "Programs are all around us! They are inside phones, games, TVs and even traffic lights. Every one of them was made by people who wrote steps in the right order."
+    "text": "Every one of them was made by people who wrote steps in the right order.",
+    "alt": "Programs are all around us. Chipu holds a glowing lightbulb in the centre. Around Chipu are pictures of a phone, a game controller, a TV and a traffic light, each labelled. A banner says Programs are all around us!"
    },
    {
     "kind": "scene",
     "activity": "scratch",
-    "banner": "What is Scratch?",
+    "banner": "Scratch: programming with colourful blocks",
     "pictures": [
      {
       "emoji": "🟦",
@@ -744,7 +832,8 @@ set title = 'What is Programming? Amina, Her Robot and the Chai',
      }
     ],
     "tag": "Not coding yet",
-    "say": "Now let's meet Scratch! Scratch is a way of programming using colourful blocks. Each block is one instruction. The blue blocks move things. The purple blocks make things say something. The yellow blocks start the program."
+    "text": "Each block is one instruction. Blue blocks move things, purple blocks make things say something and yellow blocks start the program.",
+    "alt": "Picture of the Scratch screen. On the left are coloured category circles (Motion, Looks, Sound, Events, Control) and blocks. In the middle, a script area holds when flag clicked, move 10 steps and say Hello! On the right, the stage shows Chipu saying Hello! A green label says Not coding yet. The blocks area is highlighted by a pointer."
    },
    {
     "kind": "video",
@@ -754,7 +843,19 @@ set title = 'What is Programming? Amina, Her Robot and the Chai',
     "file": null,
     "watch": "Chipu snaps Scratch blocks together, clicks the green flag, and the blocks run from top to bottom. Then Amina's chai steps are built as blocks and run in order.",
     "transcript": "Chipu drags Scratch blocks into a script so they snap together, clicks the green flag, and the blocks run from top to bottom. Then Amina's chai steps are built as blocks and run in order. Scratch is programming with colourful blocks. Each block is one instruction, and the blocks run in order from top to bottom.",
-    "say": "Let's watch Chipu build a program with Scratch blocks!"
+    "characters": [
+     {
+      "emoji": "chipu",
+      "label": "Chipu"
+     }
+    ],
+    "bubbles": [
+     {
+      "who": "Chipu",
+      "text": "Let's watch Chipu build a program with Scratch blocks!"
+     }
+    ],
+    "alt": "Video cover card for Introduction to Scratch. Chipu points to the video and says: Let's watch Chipu build a program with Scratch blocks! A large Play button sits on a still picture, with Play, Replay, Back 10 seconds, Captions and Sign language controls."
    },
    {
     "kind": "scene",
@@ -763,7 +864,7 @@ set title = 'What is Programming? Amina, Her Robot and the Chai',
     "steps": [
      {
       "emoji": "🟨",
-      "label": "when green flag clicked"
+      "label": "when flag clicked"
      },
      {
       "emoji": "🟦",
@@ -775,7 +876,8 @@ set title = 'What is Programming? Amina, Her Robot and the Chai',
      }
     ],
     "tag": "Watch only",
-    "say": "Let's look closer at the blocks from the video. The blocks snap together like puzzle pieces. When the green flag is clicked, move ten steps. Then say, Hello! Each block is one instruction, and the blocks go from top to bottom, in order."
+    "text": "Each block is one instruction. Top to bottom, in order.",
+    "alt": "Blocks snap together. A yellow hat block when flag clicked is joined to a blue move 10 steps block. A purple say Hello! block, pulled by a hand pointer, snaps into the dotted space below. Chipu looks amazed on the left. A label says Each block is one instruction. Learners only watch."
    },
    {
     "kind": "scene",
@@ -790,7 +892,7 @@ set title = 'What is Programming? Amina, Her Robot and the Chai',
     "steps": [
      {
       "emoji": "🟨",
-      "label": "when green flag clicked"
+      "label": "when flag clicked"
      },
      {
       "emoji": "🟦",
@@ -810,7 +912,14 @@ set title = 'What is Programming? Amina, Her Robot and the Chai',
      }
     ],
     "tag": "We are not coding yet",
-    "say": "Remember the chai blocks from the video? Here they are again, one at a time. Boil the water. Add the tea leaves. Add the milk and sugar. Pour the chai into the cup. This is only a picture to show you the idea. You are not coding yet. Later, you can learn to build programs with blocks."
+    "bubbles": [
+     {
+      "who": "Label",
+      "text": "A picture of an idea!"
+     }
+    ],
+    "text": "This is only a picture to show you the idea. Later, you can learn to build programs with blocks.",
+    "alt": "Chai steps as blocks. A stack of colourful blocks reads when flag clicked, boil the water, add tea leaves, add milk and sugar, pour chai in cup, with add milk and sugar highlighted. The robot holds a cup of chai on the right with a label A picture of an idea! A green label says We are not coding yet."
    },
    {
     "kind": "scene",
@@ -823,7 +932,7 @@ set title = 'What is Programming? Amina, Her Robot and the Chai',
      }
     ],
     "keyIdea": "Scratch is programming with blocks.",
-    "say": "Remember: Scratch is programming with colourful blocks. Now let's see what you remember!"
+    "alt": "Scratch recap. Chipu smiles on the left. Large words say Scratch is programming with blocks, with the word blocks highlighted. A small stack of three coloured blocks sits beside the words."
    },
    {
     "kind": "scene",
@@ -839,9 +948,19 @@ set title = 'What is Programming? Amina, Her Robot and the Chai',
       "label": "Baraka"
      }
     ],
-    "bubble": "I'll teach my brother Baraka! Can you help?",
     "tag": "4 questions",
-    "say": "Amina wants to teach her little brother, Baraka, about programming. Baraka has four questions. Can you help Amina give him the right answers?"
+    "bubbles": [
+     {
+      "who": "Amina",
+      "text": "I'll teach my brother Baraka! Can you help?"
+     },
+     {
+      "who": "Baraka",
+      "text": "What is programming?"
+     }
+    ],
+    "text": "Amina wants to teach her little brother, Baraka, about programming. Help her give him the right answers!",
+    "alt": "Final quiz introduction. A banner says Final quiz: Teach her brother! Amina says I'll teach my brother Baraka! Can you help? Her little brother Baraka asks What is programming? They stand at a table with a laptop. A progress marker shows 4 questions."
    },
    {
     "kind": "question",
@@ -856,7 +975,7 @@ set title = 'What is Programming? Amina, Her Robot and the Chai',
     "quiz": "end",
     "question": "q1",
     "progress": "Final quiz 1 of 4",
-    "say": "Baraka asks:"
+    "alt": "Baraka looks thoughtful, with question marks."
    },
    {
     "kind": "question",
@@ -871,7 +990,7 @@ set title = 'What is Programming? Amina, Her Robot and the Chai',
     "quiz": "end",
     "question": "q2",
     "progress": "Final quiz 2 of 4",
-    "say": "Baraka asks:"
+    "alt": "Two mixed-up step cards with a red cross, and the sad robot."
    },
    {
     "kind": "question",
@@ -886,7 +1005,7 @@ set title = 'What is Programming? Amina, Her Robot and the Chai',
     "quiz": "end",
     "question": "q3",
     "progress": "Final quiz 3 of 4",
-    "say": "Baraka asks:"
+    "alt": "A large ladybug with a magnifying glass."
    },
    {
     "kind": "question",
@@ -901,12 +1020,12 @@ set title = 'What is Programming? Amina, Her Robot and the Chai',
     "quiz": "end",
     "question": "q4",
     "progress": "Final quiz 4 of 4",
-    "say": "Baraka asks:"
+    "alt": "A small stack of coloured Scratch blocks with a question mark."
    },
    {
     "kind": "results",
     "activity": "final",
-    "banner": "Great teaching!",
+    "banner": "Final quiz results",
     "characters": [
      {
       "emoji": "👧🏾",
@@ -923,11 +1042,11 @@ set title = 'What is Programming? Amina, Her Robot and the Chai',
     ],
     "reviewTo": "remember",
     "lines": {
-     "all": "Amazing! You helped Amina teach Baraka everything about programming!",
+     "all": "Great teaching! Baraka understands! Amazing! You helped Amina teach Baraka everything about programming!",
      "most": "Great job! Baraka learned a lot from you.",
      "few": "Good try! Let's look at the key ideas again so you can help Baraka even more."
     },
-    "say": "Here is how you did."
+    "alt": "Amina and Baraka celebrate, and Chipu cheers."
    },
    {
     "kind": "scene",
@@ -950,7 +1069,8 @@ set title = 'What is Programming? Amina, Her Robot and the Chai',
      }
     ],
     "tag": "You finished Lesson 1!",
-    "say": "Congratulations! You finished Lesson 1! You helped Amina and her robot make chai, and you helped Amina teach her brother Baraka. You should be very proud!"
+    "text": "You helped Amina and her robot make chai, and you helped Amina teach Baraka. You should be very proud!",
+    "alt": "Celebration screen with confetti. A banner says Congratulations! A gold trophy with a star is in the centre. Chipu cheers on the left and the robot holds up a cup of chai on the right. A label says You finished Lesson 1!"
    },
    {
     "kind": "scene",
@@ -975,7 +1095,7 @@ set title = 'What is Programming? Amina, Her Robot and the Chai',
       "label": "Scratch: programming with blocks"
      }
     ],
-    "say": "Let's remember what we learned. A program is a list of steps in the right order. The order matters, because the robot does exactly what the steps say. A bug is a mistake in a program, and programmers find and fix bugs. And Scratch is a way of programming using colourful blocks."
+    "alt": "Let's remember. Four recap cards: Program, a list of steps in order, with a list icon; Order, steps must be in the right order, with numbers 1 and 2; Bug, a mistake you can find and fix, with a ladybug; Scratch, programming with blocks, with stacked blocks. The Program card is highlighted."
    },
    {
     "kind": "scene",
@@ -995,8 +1115,9 @@ set title = 'What is Programming? Amina, Her Robot and the Chai',
       "label": "Her robot"
      }
     ],
-    "tag": "See you soon!",
-    "say": "You have taken your first steps into programming. Keep exploring! Look for steps in order at home, at school and in everything you do. See you soon! Bye from Chipu!"
+    "tag": "See you soon! Bye from Chipu!",
+    "text": "You have taken your first steps into programming. Look for steps in order at home, at school and in everything you do.",
+    "alt": "Goodbye screen. A banner says Keep exploring programming! Amina, Chipu and the robot wave together, with lightbulbs and turning gears around them. A label says See you soon! Bye from Chipu!"
    }
   ],
   "encouragement": [
@@ -1031,10 +1152,10 @@ create temporary table lesson_1_quizzes (slug text, title text, stage text, pass
 insert into lesson_1_quizzes values
 ('lesson-501-pre', 'Story quiz', 'pre', 1,
   '[{"id": "q1", "prompt": "Who gave the robot instructions?", "choices": ["Chipu", "Amina", "The kettle"]}, {"id": "q2", "prompt": "Why did the robot need instructions?", "choices": ["It did not know how to make chai", "It was feeling sleepy", "It wanted to play a game"]}, {"id": "q3", "prompt": "What happened when the steps were in the wrong order?", "choices": ["The chai was perfect", "The chai did not work out", "The kettle sang a song"]}]',
-  '{"q1": {"correct": 1, "explanation": "Yes! Amina gave the robot its instructions.", "incorrect": "Not quite. Think about who spoke to the robot in the kitchen. Try again!", "reveal": "The answer is Amina. She wrote the steps and gave them to her robot."}, "q2": {"correct": 0, "explanation": "That''s right! The robot did not know how to make chai, so Amina gave it steps to follow.", "incorrect": "Not quite. Remember the robot''s question marks? It did not know what to do. Try again!", "reveal": "The answer is A. The robot did not know how to make chai, so it needed instructions."}, "q3": {"correct": 1, "explanation": "Right! When the steps are in the wrong order, the chai does not work out. The order matters!", "incorrect": "Not quite. Think about the robot pouring first. Try again!", "reveal": "The answer is B. If the steps are in the wrong order, we do not get the result we want."}}'),
+  '{"q1": {"correct": 1, "explanation": "Correct! Yes! Amina gave the robot its instructions.", "incorrect": "Not quite. Think about who spoke to the robot in the kitchen. Try again!", "reveal": "The answer is Amina. She wrote the steps and gave them to her robot."}, "q2": {"correct": 0, "explanation": "Correct! The robot did not know how to make chai, so Amina gave it steps to follow.", "incorrect": "Not quite. Remember the robot''s question marks? It did not know what to do. Try again!", "reveal": "The answer is A. The robot did not know how to make chai, so it needed instructions."}, "q3": {"correct": 1, "explanation": "Correct! When the steps are in the wrong order, the chai does not work out. The order matters!", "incorrect": "Not quite. Think about the robot pouring first. Try again!", "reveal": "The answer is B. If the steps are in the wrong order, we do not get the result we want."}}'),
 ('lesson-501-end', 'Final quiz', 'end', 60,
   '[{"id": "q1", "prompt": "What is a program?", "choices": ["A list of steps in order", "A robot''s name", "A kind of chai"]}, {"id": "q2", "prompt": "Why does the order of steps matter?", "choices": ["Steps must happen in the right order", "The robot likes numbers", "Order does not matter"]}, {"id": "q3", "prompt": "What is a bug?", "choices": ["A mistake in a program", "An insect that eats computers", "A tiny robot"]}, {"id": "q4", "prompt": "What is Scratch?", "choices": ["A way to program with blocks", "A kind of chai", "A toy robot"]}]',
-  '{"q1": {"correct": 0, "explanation": "Yes! A program is a list of steps in order, just like Amina''s chai steps.", "incorrect": "Not quite. Think about Amina''s chai steps. Try again!", "reveal": "The answer is A. A program is a list of steps in order."}, "q2": {"correct": 0, "explanation": "That''s right! If the steps are in the wrong order, the program will not work. Remember the robot pouring too soon!", "incorrect": "Not quite. Remember what happened when the robot poured the chai first. Try again!", "reveal": "The answer is A. The steps must happen in the right order, or the program will not work."}, "q3": {"correct": 0, "explanation": "Yes! A bug is a mistake in a program. And programmers can find it and fix it.", "incorrect": "Not quite. A bug in programming is not a real insect. Try again!", "reveal": "The answer is A. A bug is a mistake in a program or in a set of instructions."}, "q4": {"correct": 0, "explanation": "Correct! Scratch is a way of programming with colourful blocks.", "incorrect": "Not quite. Think about the colourful puzzle pieces. Try again!", "reveal": "The answer is A. Scratch is a way of programming using colourful blocks."}}');
+  '{"q1": {"correct": 0, "explanation": "Correct! A program is a list of steps in order, just like Amina''s chai steps.", "incorrect": "Not quite. Think about Amina''s chai steps. Try again!", "reveal": "The answer is A. A program is a list of steps in order."}, "q2": {"correct": 0, "explanation": "Correct! If the steps are in the wrong order, the program will not work. Remember the robot pouring too soon!", "incorrect": "Not quite. Remember what happened when the robot poured the chai first. Try again!", "reveal": "The answer is A. The steps must happen in the right order, or the program will not work."}, "q3": {"correct": 0, "explanation": "Correct! A bug is a mistake in a program. And programmers can find it and fix it.", "incorrect": "Not quite. A bug in programming is not a real insect. Try again!", "reveal": "The answer is A. A bug is a mistake in a program or in a set of instructions."}, "q4": {"correct": 0, "explanation": "Correct! Scratch is a way of programming with colourful blocks.", "incorrect": "Not quite. Think about the colourful puzzle pieces. Try again!", "reveal": "The answer is A. Scratch is a way of programming using colourful blocks."}}');
 
 update public.learning_quizzes q
 set is_active = false

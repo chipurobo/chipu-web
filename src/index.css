@@ -1260,7 +1260,7 @@ h3.heading-display { font-size: clamp(1rem, 2vw, 1.5rem) !important; line-height
 .lp-tone-night .lp-hint-key { color: #E5E7EB; }
 .lp-row-title { @apply mb-2 text-lg font-extrabold; }
 .lp-cards { @apply flex flex-wrap gap-3; }
-.lp-card-btn { @apply flex w-40 flex-col items-center gap-2 rounded-2xl bg-white p-3 text-center text-lg font-bold; border: 3px solid var(--cr-info); color: var(--cr-charcoal); min-height: 120px; cursor: grab; }
+.lp-card-btn { @apply flex w-40 flex-col items-center gap-2 rounded-2xl bg-white p-3 text-center text-lg font-bold; border: 3px solid var(--cr-info); color: var(--cr-charcoal); min-height: 120px; }
 .lp-card-btn[aria-pressed='true'] { border-color: var(--cr-charcoal); box-shadow: 0 0 0 4px var(--cr-lime); transform: translateY(-4px); }
 .lp-card-btn[data-glow] { box-shadow: 0 0 0 5px var(--cr-lime); }
 .lp-slots { @apply grid gap-3 sm:grid-cols-2; }
@@ -1271,13 +1271,35 @@ h3.heading-display { font-size: clamp(1rem, 2vw, 1.5rem) !important; line-height
 .lp-placeholder { @apply rounded-2xl border-2 border-dashed p-6 text-center text-xl font-bold; border-color: var(--cr-video); color: var(--cr-video); background: var(--cr-lavender); }
 .lp-details { @apply rounded-2xl bg-white p-4; border: 2px solid rgba(31, 38, 35, 0.15); }
 .lp-details summary { @apply cursor-pointer text-xl font-extrabold; }
-.lp-captions { @apply flex flex-col gap-3 rounded-2xl px-4 py-3 sm:flex-row sm:items-center; background: var(--cr-charcoal); color: #fff; }
-.lp-caption-text { @apply flex-1 text-xl font-semibold; color: #fff; }
-.lp-tool { @apply rounded-full bg-white px-4 py-2 text-base font-extrabold; color: var(--cr-charcoal); min-height: 44px; }
-.lp-tool[aria-pressed='true'] { box-shadow: inset 0 0 0 3px var(--cr-lime); }
+/* The teaching text card and the extra explanation: part of the screen, not captions. */
+.lp-textcard { @apply rounded-2xl bg-white px-5 py-4 text-xl font-semibold; border: 3px solid rgba(31, 38, 35, 0.15); color: var(--cr-charcoal); }
+.lp-explain { @apply flex flex-col gap-3 rounded-2xl bg-white px-5 py-4 sm:flex-row sm:items-center; border: 3px solid var(--cr-access); }
+.lp-explain p { @apply text-xl font-semibold; color: var(--cr-charcoal); }
+.lp-explain-title { @apply mr-2 inline-block rounded-full px-3 py-0.5 text-base font-extrabold text-white; background: var(--cr-access); }
+.lp-listen { @apply shrink-0 rounded-full bg-white px-5 py-2 text-lg font-extrabold; border: 3px solid var(--cr-charcoal); color: var(--cr-charcoal); min-height: 48px; }
+.lp-instruction { @apply text-xl font-bold; }
+.lp-pill { @apply rounded-full px-3 py-0.5 text-base font-extrabold text-white; background: var(--cr-charcoal); }
+.lp-pill.is-wrong { background: var(--cr-error); }
+.lp-pill.is-glow { background: var(--cr-warning); }
+.lp-card-btn[data-state='wrong'] { border-color: var(--cr-error); }
+.lp-slot[data-state='filled'] { border: 3px solid var(--cr-info); }
+.lp-slot[data-state='ready'] { border: 3px dashed var(--cr-green); background: #F2FBF3; }
+.lp-slot[aria-pressed='true'] { border-color: var(--cr-charcoal); box-shadow: 0 0 0 4px var(--cr-lime); }
+.lp-slot[data-glow] { box-shadow: 0 0 0 5px #D4A017; }
+.lp-place-name { @apply shrink-0 rounded-full px-3 py-1 text-base font-extrabold text-white; background: var(--cr-info); }
+.lp-place-empty { @apply flex-1; color: var(--cr-text-muted); }
+.lp-line { @apply rounded-2xl bg-white px-5 py-4 text-2xl font-extrabold; border: 3px solid var(--cr-error); color: var(--cr-charcoal); }
+.lp-line[data-state='right'] { border-color: var(--cr-success); background: var(--cr-mint); }
+.lp-blank { @apply ml-2 inline-block w-24 align-baseline; border-bottom: 4px solid var(--cr-charcoal); }
+.lp-choice[data-state='answer'] { border-color: #D4A017; background: #FFF8D6; box-shadow: 0 0 0 3px #D4A017; }
+.lp-choice[data-state='answer'] .lp-mark { color: var(--cr-charcoal); }
+.lp-feedback.is-hint { background: var(--cr-cream); color: var(--cr-warning); border: 2px solid var(--cr-warning); }
+.lp-feedback.is-info { @apply bg-white; color: var(--cr-charcoal); border: 3px solid var(--cr-info); }
 .lp-nudge { @apply rounded-2xl px-5 py-3 text-xl font-bold; background: var(--cr-cream); color: var(--cr-warning); }
 /* `.learner-zone p` sets dark grey text; these keep the lesson's own text colours. */
-.lp .lp-tag, .lp .lp-feedback, .lp .lp-caption-text, .lp .lp-video-tag, .lp .lp-banner { color: #fff; }
+.lp .lp-tag, .lp .lp-feedback, .lp .lp-video-tag, .lp .lp-banner, .lp .lp-explain-title { color: #fff; }
+.lp .lp-feedback.is-hint { color: var(--cr-warning); }
+.lp .lp-feedback.is-info, .lp .lp-textcard, .lp .lp-explain p, .lp .lp-line { color: var(--cr-charcoal); }
 .lp .lp-hint, .lp .lp-nudge { color: var(--cr-warning); }
 .lp .lp-placeholder { color: var(--cr-video); }
 .lp .lp-hint-key { color: var(--cr-text-muted); }
