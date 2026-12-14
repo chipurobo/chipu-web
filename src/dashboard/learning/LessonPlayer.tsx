@@ -427,7 +427,7 @@ function OrderSteps({ screen, onDone }: { screen: Extract<LessonScreen, { kind: 
             <span className="lp-place-name">{placeName[n]} place<span className="sr-only">,</span></span>
             {card === null
               ? <span className="lp-place-empty">{n === marked ? 'Marked: the outlined card goes here' : selected !== null ? 'Place here' : 'Empty'}</span>
-              : <span className="flex flex-1 items-center gap-2"><span aria-hidden="true" className="text-3xl">{screen.cards[card].emoji}</span><span>{screen.cards[card].label}</span></span>}
+              : <span className="flex min-w-[9rem] flex-1 items-center gap-2"><span aria-hidden="true" className="text-3xl">{screen.cards[card].emoji}</span><span>{screen.cards[card].label}</span></span>}
             {card !== null && selected === card && <span className="lp-pill">Selected</span>}
             {solved && <span className="lp-mark"><span aria-hidden="true">✓ </span>Correct</span>}
           </button>
