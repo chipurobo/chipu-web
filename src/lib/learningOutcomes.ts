@@ -81,6 +81,11 @@ export const listQuizzes = () => rpc<LearningQuiz[]>('list_learning_quizzes');
 export const fetchQuizAttempts = () => rows<QuizAttempt>('learning_quiz_attempts', 'submitted_at');
 export const submitQuiz = (quiz: string, answers: Record<string, number>) =>
   rpc<string>('submit_learning_quiz', { p_quiz_id: quiz, p_answers: answers });
+/** Checks one answer straight away. The right answer comes back only once it is
+ *  chosen or after the second wrong try, so it never sits in the learner's browser. */
+export interface AnswerCheck { correct: boolean; feedback: string; answer: number | null }
+export const checkQuizAnswer = (quiz: string, question: string, choice: number, attempt: number) =>
+  rpc<AnswerCheck>('check_learning_quiz_answer', { p_quiz_id: quiz, p_question_id: question, p_choice: choice, p_attempt: attempt });
 export const publishQuiz = (input: {
   slug: string;
   title: string;

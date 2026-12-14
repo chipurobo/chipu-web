@@ -42,6 +42,50 @@ export interface LessonLearningPlan {
   idea?: { heading: string; before: string[]; cards: string[]; after: string[] };
   /** A lesson with no blocks step. Pressing Next on the final quiz records it as finished. */
   noBlocks?: boolean;
+  /** A screen-by-screen lesson design. When present, the lesson plays these screens. */
+  lessonDesign?: LessonDesign;
+}
+
+export type LessonTone = 'sky' | 'cream' | 'mint' | 'peach' | 'lilac' | 'lavender' | 'night' | 'lemon' | 'sunny' | 'purple';
+/** A picture for now: an emoji (or 'chipu' for the ChipuRobo guide) with its words. */
+export interface LessonPicture { emoji: string; label: string }
+/** Someone speaking in a speech bubble. */
+export interface LessonBubble { who: string; text: string }
+interface LessonScreenBase {
+  /** A name other screens can point at, such as a Review button. */
+  id?: string;
+  activity: string;
+  banner?: string;
+  characters?: LessonPicture[];
+  /** What the picture shows, for screen readers (the sheet's Image Description). */
+  alt?: string;
+  bubbles?: LessonBubble[];
+  /** The teaching text card at the foot of the screen. Part of the screen, not a caption. */
+  text?: string;
+  /** An extra teaching point, always shown as text. */
+  explanation?: string;
+  /** Offer a Listen button that reads only the explanation, when the learner asks. */
+  listen?: boolean;
+  /** A different name for the Next button, such as Start. */
+  nextLabel?: string;
+  /** What screen readers call the Next button, when it says more than the label. */
+  nextName?: string;
+}
+export type LessonScreen = LessonScreenBase & (
+  | { kind: 'scene'; pictures?: LessonPicture[]; picturesTitle?: string; steps?: LessonPicture[]; keyIdea?: string; tag?: string }
+  | { kind: 'video'; title: string; file?: string | null; captions?: string | null; watch: string; transcript: string }
+  | { kind: 'question'; quiz: 'pre' | 'end'; question: string; progress: string }
+  | { kind: 'order'; cards: LessonPicture[]; start: number[]; instruction: string; question: string; hint: string; success: string; successText: string; wrong: string; reveal: string }
+  | { kind: 'bug'; question: string; lines: string[]; bug: number; correct: string; incorrect: string; noTouch: string }
+  | { kind: 'blank'; question: string; line: string; choices: string[]; answer: number; correct: string; incorrect: string }
+  | { kind: 'talk'; question?: string; pictures?: LessonPicture[]; tag?: string; waitSeconds?: number }
+  | { kind: 'encourage'; saved: string }
+  | { kind: 'results'; reviewTo?: string; lines: { all: string; most: string; few: string } }
+);
+export interface LessonDesign {
+  activities: { id: string; title: string; tone: LessonTone }[];
+  screens: LessonScreen[];
+  encouragement: string[];
 }
 
 export function newLearningPlan(): LessonLearningPlan {
