@@ -1263,8 +1263,9 @@ h3.heading-display { font-size: clamp(1rem, 2vw, 1.5rem) !important; line-height
 .lp-card-btn { @apply flex w-40 flex-col items-center gap-2 rounded-2xl bg-white p-3 text-center text-lg font-bold; border: 3px solid var(--cr-info); color: var(--cr-charcoal); min-height: 120px; }
 .lp-card-btn[aria-pressed='true'] { border-color: var(--cr-charcoal); box-shadow: 0 0 0 4px var(--cr-lime); transform: translateY(-4px); }
 .lp-card-btn[data-glow] { box-shadow: 0 0 0 5px var(--cr-lime); }
-.lp-slots { @apply grid gap-3 sm:grid-cols-2; }
-.lp-slot { @apply flex w-full items-center gap-3 rounded-2xl bg-white p-3 text-left text-lg font-bold; border: 3px dashed var(--cr-text-muted); color: var(--cr-charcoal); min-height: 72px; }
+/* Places sit side by side only when each gets at least 17rem; the parts of a place wrap rather than squeeze. */
+.lp-slots { @apply grid gap-3; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); }
+.lp-slot { @apply flex w-full flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl bg-white p-3 text-left text-lg font-bold; border: 3px dashed var(--cr-text-muted); color: var(--cr-charcoal); min-height: 72px; }
 .lp-slot[data-state='right'] { border: 3px solid var(--cr-success); background: var(--cr-mint); }
 .lp-slot[data-state='wrong'] { border: 3px solid var(--cr-error); background: #FDECEE; }
 .lp-video-tag { @apply inline-block rounded-full px-3 py-1 text-base font-extrabold text-white; background: var(--cr-video); }
