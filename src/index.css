@@ -1225,8 +1225,13 @@ h3.heading-display { font-size: clamp(1rem, 2vw, 1.5rem) !important; line-height
 .lp-banner { @apply mx-auto w-fit max-w-full rounded-full px-6 py-2 text-center !text-2xl font-extrabold text-white; background: var(--cr-green); }
 .lp-body { @apply flex flex-col gap-6 sm:flex-row sm:items-center; }
 .lp-characters { @apply flex shrink-0 flex-wrap justify-center gap-5 sm:w-56 sm:flex-col; }
+.lp-body.is-cast { @apply justify-center; }
+.lp-body.is-cast .lp-characters { @apply w-full flex-row items-end gap-10 py-4; }
+.lp-body.is-cast .lp-content { @apply hidden; }
 .lp-content { @apply min-w-0 flex-1 space-y-5; }
 .lp-picture { background: #fff; border: 3px solid var(--cr-green); }
+.lp-avatar { @apply inline-flex items-end justify-center; }
+.lp-avatar svg { width: 100%; height: 100%; }
 .lp-label { @apply rounded-full bg-white px-3 py-1 text-base font-bold; color: var(--cr-charcoal); }
 .lp-pictures { @apply flex flex-wrap items-end justify-center gap-6; }
 .lp-card { @apply rounded-3xl bg-white p-6; border: 3px solid rgba(31, 38, 35, 0.12); }
