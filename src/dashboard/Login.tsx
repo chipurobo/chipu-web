@@ -1,15 +1,18 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, ArrowRight, Blocks, Eye, EyeOff, Lightbulb, Loader2, Sparkles } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../lib/auth';
 import type { UserRole } from '../lib/database.types';
-import { fetchSchoolLoginOptions, type SchoolLoginOption } from '../lib/learningQueries';
+import { fetchSchoolLoginOptions } from '../lib/learningQueries';
 import { admissionLogin, learnerEmail, learnerPassword, normaliseAdmissionNumber } from '../lib/learnerLogin';
-import { Mascot } from './learning/ui/LearnerArt';
+import { ConcernButton } from './learning/design/Concern';
+import { Art, Brand, Dot, Icon } from './learning/design/Parts';
+import './learning/design/learner.css';
 import './Login.css';
 
+const NOT_FOUND = 'We can’t find that admission number';
 const STAFF_ROLES: UserRole[] = ['teacher', 'school_lead', 'admin'];
 
 /**
@@ -51,30 +54,56 @@ export function LearnerLogin() {
   const schools = useQuery({ queryKey: ['school-login-options'], queryFn: fetchSchoolLoginOptions });
   const [schoolCode, setSchoolCode] = useState('');
   const [admission, setAdmission] = useState('');
+  const [problems, setProblems] = useState<{ school?: string; admission?: string }>({});
   const form = useLoginForm();
-  const signIn = useSignIn(
-    ['learner'],
-    'This page is for learners. Teachers sign in on the teacher page.',
-    'We couldn’t find that learner. Check your school and admission number, or ask your teacher.',
-  );
+  const signIn = useSignIn(['learner'], 'This page is for learners. Teachers sign in on the teacher page.', NOT_FOUND);
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
-    if (!schoolCode) { form.showError('Choose your school first.'); return; }
     const number = normaliseAdmissionNumber(admission);
-    if (!/^[0-9]{4}$/.test(number)) { form.showError('Your admission number is 4 digits, like 0001.'); return; }
+    const found = {
+      school: schoolCode ? undefined : 'Choose your school.',
+      admission: !admission.trim() ? 'Type your admission number.' : /^[0-9]{4}$/.test(number) ? undefined : 'Your admission number is 4 digits, like 0001.',
+    };
+    setProblems(found);
+    if (found.school || found.admission) { form.showError('Check your sign in'); return; }
     const login = admissionLogin(schoolCode, number);
-    void form.run(() => signIn(learnerEmail(login), learnerPassword(login)));
+    void form.run(async () => {
+      const message = await signIn(learnerEmail(login), learnerPassword(login));
+      if (message === NOT_FOUND) setProblems({ admission: `We can’t find ${number} at ${schools.data?.find((school) => school.code === schoolCode)?.name ?? 'this school'}. Check the number, or ask your teacher.` });
+      return message;
+    });
   };
+  // A fixed field stops showing its problem, and the summary goes with the last one.
+  const fixed = (field: 'school' | 'admission') => {
+    const rest = { ...problems, [field]: undefined };
+    setProblems(rest);
+    if (!rest.school && !rest.admission) form.clearError();
+  };
+  const missing = form.error === NOT_FOUND ? [] : [['school', problems.school], ['admission', problems.admission]].filter((item) => item[1]) as [string, string][];
 
   return (
-    <LoginShell title="Learner sign in" form={form} onSubmit={onSubmit} canSubmit={schools.isSuccess}>
-      <SchoolPicker schools={schools.data ?? []} loading={schools.isPending} failed={schools.isError} onRetry={() => void schools.refetch()}
-        value={schoolCode} onChange={(code) => { setSchoolCode(code); form.clearError(); }} />
+    <LoginShell title="Learner sign in" form={form} onSubmit={onSubmit} canSubmit={schools.isSuccess}
+      summary={missing.length > 0 && <ul>{missing.map(([field, text]) => <li key={field}><a href={`#${field}`} onClick={(e) => { e.preventDefault(); document.getElementById(field)?.focus(); }}>{text}</a></li>)}</ul>}>
+      <div className="login-field">
+        <label htmlFor="school">School</label>
+        <div className="login-select">
+          <select id="school" className="login-input" disabled={schools.isPending || schools.isError} value={schoolCode}
+            aria-required="true" aria-invalid={!!problems.school || undefined} aria-describedby={problems.school ? 'school-problem' : undefined}
+            onChange={(event) => { setSchoolCode(event.target.value); fixed('school'); }}>
+            <option value="">{schools.isPending ? 'Loading schools…' : 'Choose your school'}</option>
+            {(schools.data ?? []).map((school) => <option key={school.id} value={school.code}>{school.name}</option>)}
+          </select><Icon name="down" />
+        </div>
+        {problems.school && <p id="school-problem" className="cr-error"><Icon name="warn" size={18} />{problems.school}</p>}
+        {schools.isError && <div role="alert" className="cr-error">We couldn’t load the schools. Check your connection. <button type="button" className="login-again" onClick={() => void schools.refetch()}>Try again</button></div>}
+      </div>
       <div className="login-field">
         <label htmlFor="admission">Admission number</label>
-        <input id="admission" type="text" inputMode="numeric" pattern="[0-9]{1,4}" maxLength={4} required autoComplete="username" autoCapitalize="off" spellCheck={false}
-          className="login-input login-admission" placeholder="0001" value={admission} onChange={(e) => { setAdmission(e.target.value.replace(/[^0-9]/g, '')); form.clearError(); }} />
+        <input id="admission" type="text" inputMode="numeric" maxLength={4} autoComplete="username" autoCapitalize="off" spellCheck={false}
+          aria-required="true" aria-invalid={!!problems.admission || undefined} aria-describedby={problems.admission ? 'admission-problem' : undefined}
+          className="login-input login-admission" placeholder="0001" value={admission} onChange={(e) => { setAdmission(e.target.value.replace(/[^0-9]/g, '')); fixed('admission'); }} />
+        {problems.admission && <p id="admission-problem" className="cr-error"><Icon name="warn" size={18} /><span>{problems.admission}</span></p>}
       </div>
     </LoginShell>
   );
@@ -139,8 +168,8 @@ function useLoginForm() {
   return { submitting, error, errorRef, showError, clearError: () => setError(null), run };
 }
 
-function LoginShell({ title, form, onSubmit, canSubmit, children }: {
-  title: string; form: ReturnType<typeof useLoginForm>; onSubmit: (e: FormEvent) => void; canSubmit: boolean; children: ReactNode;
+function LoginShell({ title, form, onSubmit, canSubmit, summary, children }: {
+  title: string; form: ReturnType<typeof useLoginForm>; onSubmit: (e: FormEvent) => void; canSubmit: boolean; /** What to fix, under the error. */ summary?: ReactNode; children: ReactNode;
 }) {
   const { sessionExpired } = useAuth();
   const { submitting, error, errorRef } = form;
@@ -148,77 +177,44 @@ function LoginShell({ title, form, onSubmit, canSubmit, children }: {
   useEffect(() => { document.title = `${title} · ChipuRobo`; }, [title]);
 
   return (
-    <div className="login-page">
-      <a className="login-skip" href="#login-form">Skip to sign in</a>
-      <header className="login-header">
-        <Link to="/" className="login-brand" aria-label="ChipuRobo home">
-          <img src="/img/logo.webp" alt="" width={42} height={42} />
-          <span>ChipuRobo<span className="login-brand-dot" aria-hidden="true">.</span></span>
-        </Link>
-        <Link to="/" className="login-back"><ArrowLeft size={16} aria-hidden="true" /> Back to website</Link>
+    <div className="cr cr-shell login">
+      <a className="cr-skip" href="#login-form">Skip to sign in</a>
+      <header className="cr-header">
+        <Link to="/" className="cr-brand" aria-label="ChipuRobo home"><Brand /></Link>
+        <ConcernButton where={title} />
+        <Link to="/" className="login-back"><Icon name="back" size={18} />Back to website</Link>
       </header>
 
       <main className="login-main">
         <section className="login-welcome" aria-labelledby="login-welcome-title">
-          <span className="login-eyebrow"><span aria-hidden="true" /> A space for curious minds</span>
+          <p className="login-eyebrow"><span aria-hidden="true" />A SPACE FOR CURIOUS MINDS</p>
           <h2 id="login-welcome-title">Little ideas.<br />{' '}<span>Big possibilities.</span></h2>
-          <div className="login-art" role="img" aria-label="A friendly robot surrounded by building blocks, a light bulb and a star.">
-            <div aria-hidden="true" className="login-art-scene">
-              <div className="login-art-orbit" />
-              <div className="login-art-disc" />
-              <Mascot size={260} mood="happy" className="login-mascot" />
-              <div className="login-sticker login-sticker-build"><Blocks size={25} /><span>Build it.</span></div>
-              <div className="login-sticker login-sticker-idea"><Lightbulb size={28} /></div>
-              <div className="login-sticker login-sticker-play"><Sparkles size={23} /><span>Try something new!</span></div>
-              <span className="login-art-dot login-art-dot-one" />
-              <span className="login-art-dot login-art-dot-two" />
-              <span className="login-art-plus">+</span>
+          <div className="login-art" role="img" aria-label="Chipu, the black and green ChipuRobo robot, waves. Around Chipu are the words Build it and Try something new.">
+            <div aria-hidden="true" className="login-scene">
+              <Art name="chipu" className="login-chipu" />
+              <span className="login-sticker is-build"><Icon name="blocks" />Build it.</span>
+              <span className="login-sticker is-idea"><Icon name="bulb" size={26} /></span>
+              <span className="login-sticker is-new"><Icon name="spark" />Try something new!</span>
             </div>
           </div>
         </section>
 
         <section className="login-card" aria-labelledby="login-title">
-          <h1 id="login-title">{title}</h1>
+          <div className="login-title"><span className="login-face"><Art name="face" /></span><h1 id="login-title">{title}</h1></div>
           {sessionExpired && <div role="status" className="login-notice">Your session ended. Please sign in again.</div>}
+          {error && <div id="login-error" ref={errorRef} tabIndex={-1} role="alert" className="login-error"><Icon name="warn" /><div><p>{error}</p>{summary}</div></div>}
 
-          <form id="login-form" tabIndex={-1} onSubmit={onSubmit} aria-busy={submitting}>
+          <form id="login-form" tabIndex={-1} noValidate={title === 'Learner sign in'} onSubmit={onSubmit} aria-busy={submitting}>
             {/* Only here to disable every field while signing in. The heading
                 already names the form, so it is not announced as a group. */}
-            <fieldset className="login-fields" role="none" disabled={submitting}>
-              {children}
-            </fieldset>
-            {error && <div id="login-error" ref={errorRef} tabIndex={-1} role="alert" className="login-error">{error}</div>}
-            <button type="submit" className="login-submit" disabled={submitting || !canSubmit}>
-              {submitting ? <><Loader2 size={19} className="login-spinner" aria-hidden="true" /> Signing in…</> : <>Sign in <ArrowRight size={19} aria-hidden="true" /></>}
+            <fieldset className="login-fields" role="none" disabled={submitting}>{children}</fieldset>
+            <button type="submit" className="cr-btn has-dot login-submit" disabled={submitting || !canSubmit}>
+              {submitting ? <><span className="login-spinner" aria-hidden="true" />Signing in…</> : <>Sign in<Dot name="arrow" /></>}
             </button>
           </form>
           <span role="status" className="sr-only">{submitting ? 'Signing you in. Please wait.' : ''}</span>
         </section>
       </main>
-    </div>
-  );
-}
-
-/** School dropdown for learners. Nobody should have to type or spell a school name. */
-function SchoolPicker({ schools, loading, failed, onRetry, value, onChange }: {
-  schools: SchoolLoginOption[]; loading: boolean; failed: boolean; onRetry: () => void;
-  value: string; onChange: (code: string) => void;
-}) {
-  return (
-    <div className="login-field">
-      <label htmlFor="school">School</label>
-      <select
-        id="school"
-        className="login-input"
-        required
-        disabled={loading || failed}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-      >
-        <option value="">{loading ? 'Loading schools…' : 'Choose your school'}</option>
-        {schools.map((school) => <option key={school.id} value={school.code}>{school.name}</option>)}
-      </select>
-      {failed && <div id="school-error" role="alert" className="login-school-error">We couldn’t load the schools. Check your connection. <button type="button" onClick={onRetry}>Try again</button></div>}
     </div>
   );
 }

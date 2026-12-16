@@ -187,6 +187,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (prevUserId && prevUserId !== session.user.id) {
         qc.clear();
       }
+      // Saving a learner's settings updates only the account, not the profile or school.
+      if (event === 'USER_UPDATED' && prevUserId === session.user.id) {
+        setState((current) => ({ ...current, user: session.user, session }));
+        return;
+      }
       // Defer SDK calls until the auth callback releases its internal lock.
       setTimeout(() => {
         void loadProfileAndSchool(session.user.id).then(({ profile, school }) => {

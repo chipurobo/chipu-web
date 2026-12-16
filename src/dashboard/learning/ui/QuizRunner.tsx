@@ -10,8 +10,7 @@ import { Confetti, FriendlyAlert } from './LearnerKit';
 
 const shapes = ['▲', '◆', '●', '■', '★', '♥'];
 
-export interface BarProps { back?: () => void; next?: () => void; nextLabel?: string; /** A fuller name for screen readers, such as Start lesson. */ nextName?: string; nextDisabled?: boolean; /** Says why Next is not ready yet. */ onBlocked?: () => void;
-  /** Words between Back and Next, such as why Next is not ready. */ middle?: ReactNode; /** The design pack's look: chevrons and no panel. */ pack?: boolean }
+export interface BarProps { back?: () => void; next?: () => void; nextLabel?: string; /** A fuller name for screen readers, such as Start lesson. */ nextName?: string; nextDisabled?: boolean; /** Says why Next is not ready yet. */ onBlocked?: () => void }
 
 export function QuizRunner({ lessonId, stage, onBack, onDone, doneText, afterResult, bar }: {
   lessonId: string; stage: QuizStage;

@@ -21,6 +21,8 @@ import { AccessibleLessonMedia } from './AccessibleLessonMedia';
 import { QuizRunner } from './ui/QuizRunner';
 import { Bar } from './ui/LessonBar';
 import { LessonPlayer } from './LessonPlayer';
+import { ScreenLesson } from './design/ScreenLesson';
+import { useBare } from './design/frame';
 import { LessonBuild, LessonSend, useLessonWork } from './LearnerSubmission';
 import { Mascot } from './ui/LearnerArt';
 
@@ -68,10 +70,15 @@ export function LearnerLesson() {
   const evidence = useQuery({ queryKey: ['competency-evidence', assignmentId], queryFn: () => fetchEvidence(assignmentId!), enabled: !!assignment });
   const submissions = useQuery({ queryKey: ['learning-submissions', assignmentId], queryFn: () => fetchSubmissions(assignmentId!), enabled: !!assignment });
   const error = submissions.error ?? assignmentQuery.error ?? evidence.error;
+  const design = lessonQuery.data?.learning_plan?.lessonDesign;
+  const drawn = !!design?.screens[0]?.step;
+  useBare(drawn);
+  // A lesson drawn screen by screen has its own bar and fills the page.
+  if (assignment && submissions.isSuccess && design && drawn) return <ScreenLesson key={assignment.id} assignmentId={assignment.id} lessonId={assignment.lesson_id}
+    title={lessonQuery.data?.title ?? assignment.title} design={design} submissions={submissions.data} reviews={evidence.data ?? []} />;
 
   return (
-    // A screen-by-screen lesson is as wide as the design pack's stage (1152 px).
-    <LearnerPage className={`learner-player !space-y-5 ${lessonQuery.data?.learning_plan?.lessonDesign ? 'max-w-[76rem] lg:!px-8' : 'max-w-4xl'}`}>
+    <LearnerPage className="learner-player !space-y-5 max-w-4xl">
       <FriendlyAlert error={error} />
       {(assignmentQuery.isPending || lessonQuery.isLoading) && <Loading>Opening your lesson</Loading>}
       {!assignmentQuery.isPending && !error && !assignment && <>
