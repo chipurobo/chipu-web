@@ -17,8 +17,6 @@ export type IconName = keyof typeof paths;
 export function Icon({ name, size = 20, fill = false }: { name: IconName; size?: number; fill?: boolean }) {
   return <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width={size} height={size} fill={fill ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={paths[name]} /></svg>;
 }
-/** The lime star beside "Challenge of the week". */
-export const Star = () => <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width={20} height={20} fill="#8CC63F" stroke="#1B7A3A" strokeWidth="1.5" strokeLinejoin="round"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" /></svg>;
 /** The small lime circle inside the big buttons. */
 export const Dot = ({ name }: { name: 'arrow' | 'play' }) => <span aria-hidden="true" className="cr-dot"><Icon name={name} size={16} /></span>;
 

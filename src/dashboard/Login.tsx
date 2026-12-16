@@ -187,14 +187,13 @@ function LoginShell({ title, form, onSubmit, canSubmit, summary, children }: {
 
       <main className="login-main">
         <section className="login-welcome" aria-labelledby="login-welcome-title">
-          <p className="login-eyebrow"><span aria-hidden="true" />A SPACE FOR CURIOUS MINDS</p>
-          <h2 id="login-welcome-title">Little ideas.<br />{' '}<span>Big possibilities.</span></h2>
+          <h2 id="login-welcome-title">Learn to program<br />{' '}with Chipu.</h2>
           <div className="login-art" role="img" aria-label="Chipu, the black and green ChipuRobo robot, waves. Around Chipu are the words Build it and Try something new.">
             <div aria-hidden="true" className="login-scene">
               <Art name="chipu" className="login-chipu" />
               <span className="login-sticker is-build"><Icon name="blocks" />Build it.</span>
               <span className="login-sticker is-idea"><Icon name="bulb" size={26} /></span>
-              <span className="login-sticker is-new"><Icon name="spark" />Try something new!</span>
+              <span className="login-sticker is-new"><Icon name="code" />Try something new!</span>
             </div>
           </div>
         </section>

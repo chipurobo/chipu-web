@@ -152,7 +152,7 @@ export function Confetti({ show }: { show: boolean }) {
   const [pieces, setPieces] = useState<{ left: number; delay: number; colour: string; size: number }[]>([]);
   useEffect(() => {
     if (!show) { setPieces([]); return; }
-    const colours = ['#f59e0b', '#ec4899', '#8b5cf6', '#22c55e', '#38bdf8', '#f97316'];
+    const colours = ['#8CC63F', '#1B7A3A', '#FFD23F', '#1F2623'];
     setPieces(Array.from({ length: 40 }, (_, index) => ({ left: (index * 37) % 100, delay: (index % 10) * 0.08, colour: colours[index % colours.length], size: 8 + (index % 3) * 4 })));
     const timer = setTimeout(() => setPieces([]), 2800);
     return () => clearTimeout(timer);

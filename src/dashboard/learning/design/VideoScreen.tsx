@@ -16,7 +16,7 @@ const sayCue = (cue: LessonCue) => `${cue.who.toUpperCase()}: ${cue.text}${cue.s
 export function VideoCover({ screen, captions, onPlay }: { screen: Video; captions: boolean; onPlay: () => void }) {
   return <div className="sl-cover">
     {screen.file && <button type="button" className="sl-play" aria-label={`Play video: ${screen.title}`} onClick={onPlay}><Icon name="play" size={44} fill /></button>}
-    <p tabIndex={0} className="sl-cover-info">{screen.file ? `About ${screen.seconds} seconds · ${screen.cues?.length || screen.captions ? `Captions ${captions ? 'on' : 'off'}` : 'No captions yet'} · Press Play when you are ready.`
+    <p tabIndex={0} className="sl-cover-info">{screen.file ? `About ${screen.seconds} seconds. ${screen.cues?.length || screen.captions ? `Captions ${captions ? 'on' : 'off'}` : 'No captions yet'}. Press Play when you are ready.`
       : 'This video is coming soon. Choose “Read the video text” to find out what happens in it.'}</p>
   </div>;
 }
