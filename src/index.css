@@ -79,6 +79,9 @@
  /* Dark, so it shows against white and light tints (3:1 or more). */
  outline: 3px solid #0f172a;
  outline-offset: 2px;
+ }
+ /* The learner's pages keep the shape of each button under the outline. */
+ :focus-visible:not(:where(.cr, .cr *)) {
  border-radius: 4px;
  }
 

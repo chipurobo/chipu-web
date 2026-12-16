@@ -32,6 +32,7 @@ import { AuthProvider } from './lib/auth';
 import { trackPageView } from './lib/analytics';
 import { RequireAuth } from './dashboard/RequireAuth';
 import { DashboardLayout } from './dashboard/DashboardLayout';
+import { LearnerOutlet } from './dashboard/learning/design/LearnerOutlet';
 
 const DashLearnerLogin      = lazy(() => import('./dashboard/Login').then((m) => ({ default: m.LearnerLogin })));
 const DashTeacherLogin      = lazy(() => import('./dashboard/Login').then((m) => ({ default: m.TeacherLogin })));
@@ -73,6 +74,15 @@ const LearnerProgress       = lazy(() => import('./dashboard/learning/LearnerPro
 const MyProgress            = lazy(() => import('./dashboard/learning/MyProgress').then((m) => ({ default: m.MyProgress })));
 const Leaderboard           = lazy(() => import('./dashboard/Leaderboard').then((m) => ({ default: m.Leaderboard })));
 
+const learnerPages = () => import('./dashboard/learning/design/Pages');
+const MyCourses = lazy(() => learnerPages().then((m) => ({ default: m.MyCourses })));
+const ComputerStudies = lazy(() => learnerPages().then((m) => ({ default: m.ComputerStudies })));
+const ProgramDevelopment = lazy(() => learnerPages().then((m) => ({ default: m.ProgramDevelopment })));
+const LessonPage = lazy(() => learnerPages().then((m) => ({ default: m.LessonPage })));
+const TalkPage = lazy(() => learnerPages().then((m) => ({ default: m.TalkPage })));
+const SettingsPage = lazy(() => learnerPages().then((m) => ({ default: m.SettingsPage })));
+const FeedbackPage = lazy(() => learnerPages().then((m) => ({ default: m.FeedbackPage })));
+const RankingPage = lazy(() => learnerPages().then((m) => ({ default: m.RankingPage })));
 const LearningQuizzes = lazy(() => import('./dashboard/learning/LearningQuizzes').then(m => ({ default: m.LearningQuizzes })));
 const LearningPortfolio = lazy(() => import('./dashboard/learning/LearningPortfolio').then(m => ({ default: m.LearningPortfolio })));
 const LearningReporting = lazy(() => import('./dashboard/learning/LearningReporting').then(m => ({ default: m.LearningReporting })));
@@ -204,6 +214,17 @@ function App() {
               <Route path="quizzes" element={<LearningQuizzes />} />
               <Route path="portfolio" element={<LearningPortfolio />} />
               <Route path="learning-reports" element={<RequireAuth roles={['admin', 'school_lead', 'teacher']}><LearningReporting /></RequireAuth>} />
+              {/* A learner's courses, down to the lesson page, and their own pages. */}
+              <Route element={<RequireAuth roles={['learner']}><LearnerOutlet /></RequireAuth>}>
+                <Route path="courses" element={<MyCourses />} />
+                <Route path="courses/computer-studies" element={<ComputerStudies />} />
+                <Route path="courses/computer-studies/program-development" element={<ProgramDevelopment />} />
+                <Route path="courses/computer-studies/program-development/lesson-1" element={<LessonPage />} />
+                <Route path="courses/computer-studies/program-development/lesson-1/talk" element={<TalkPage />} />
+                <Route path="settings" element={<SettingsPage />} />
+                <Route path="feedback" element={<FeedbackPage />} />
+                <Route path="ranking" element={<RankingPage />} />
+              </Route>
               <Route path="my-learning" element={<RequireAuth roles={['learner']}><MyLearning /></RequireAuth>} />
               <Route path="my-projects" element={<RequireAuth roles={['learner']}><BlocklyProjects /></RequireAuth>} />
               <Route path="my-progress" element={<RequireAuth roles={['learner']}><MyProgress /></RequireAuth>} />

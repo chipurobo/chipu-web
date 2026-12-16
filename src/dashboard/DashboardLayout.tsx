@@ -7,7 +7,7 @@ import { NotificationsProvider, NotificationToaster } from '../lib/notifications
 import { useOrderRealtime, type OrderCounts } from '../lib/useOrderRealtime';
 import { useQuery } from '@tanstack/react-query';
 import { fetchPendingBookingCount } from '../lib/gql/queries';
-import { fetchAssignment } from '../lib/learningQueries';
+import { LearnerShell } from './learning/design/Shell';
 import {
   LogOut, Home, School, Package, ClipboardList, Users, Boxes, Wrench, Send, Menu, X,
   Award, Layers, FolderKanban, BookOpen, CalendarDays, ListChecks, ShieldAlert,
@@ -54,18 +54,7 @@ const DASHBOARD_PAGE_TITLES: Record<string, string> = {
   '/dashboard/report-concern':       'Report a concern',
   '/dashboard/admin/incidents':     'Safeguarding',
 };
-const LEARNER_PAGE_TITLES: Record<string, string> = {
-  '/dashboard': 'Home',
-  '/dashboard/my-learning': 'Lessons',
-  '/dashboard/quizzes': 'Quizzes',
-  '/dashboard/my-projects': 'Projects',
-  '/dashboard/my-progress': 'My stars',
-  '/dashboard/portfolio': 'Showcase',
-  '/dashboard/report-concern': 'Report a concern',
-};
-function getDashboardPageTitle(path: string, isLearner = false): string {
-  if (isLearner && LEARNER_PAGE_TITLES[path]) return LEARNER_PAGE_TITLES[path];
-  if (isLearner && path.startsWith('/dashboard/assignments/')) return 'Lesson';
+function getDashboardPageTitle(path: string): string {
   if (DASHBOARD_PAGE_TITLES[path]) return DASHBOARD_PAGE_TITLES[path];
   if (path.startsWith('/dashboard/admin/schools/')) return 'School details';
   if (path.startsWith('/dashboard/certificate/'))   return 'Certificate';
@@ -89,22 +78,22 @@ function getDashboardPageTitle(path: string, isLearner = false): string {
 // =============================================================
 
 export function DashboardLayout() {
+  const { profile } = useAuth();
   return (
     <NotificationsProvider>
-      <DashboardShell />
+      {profile?.role === 'learner' ? <LearnerShell /> : <DashboardShell />}
       <NotificationToaster />
     </NotificationsProvider>
   );
 }
 
 function DashboardShell() {
-  const { user, profile, school, signOut } = useAuth();
+  const { profile, school, signOut } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   useEffect(() => { if (profile) trackLearningActivity('dashboard_open'); }, [profile]);
   const isAdmin = profile?.role === 'admin';
   const isTeacher = profile?.role === 'teacher';
-  const isLearner = profile?.role === 'learner';
   const isMakerSpace = !!school?.is_maker_space;
   const counts: OrderCounts = useOrderRealtime();
 
@@ -115,26 +104,23 @@ function DashboardShell() {
   const { data: pendingWorkshops = 0 } = useQuery({
     queryKey: ['bookings', 'pending-count'],
     queryFn: fetchPendingBookingCount,
-    enabled: !!profile && !isTeacher && !isLearner,
+    enabled: !!profile && !isTeacher,
     refetchInterval: 60_000,
   });
   const [mobileOpen, setMobileOpen] = useState(false);
   const [routeMessage, setRouteMessage] = useState('');
   const drawerRef = useRef<HTMLElement | null>(null);
   const hamburgerRef = useRef<HTMLButtonElement | null>(null);
-  const previousLearnerPath = useRef<string | null>(null);
 
   // Two labels for the role:
   //   • shortLabel — pixel chip in the brand corner; must fit a 60px column
   //   • roleLabel  — full description in the sidebar footer pill
   const shortLabel: string =
-    isLearner     ? 'LEARNER' :
     isTeacher     ? 'TEACHER' :
     isAdmin       ? 'ADMIN'  :
     isMakerSpace  ? 'MAKER'  :
                     'SCHOOL';
   const roleLabel: string =
-    isLearner     ? 'LEARNER' :
     isTeacher     ? 'TEACHER' :
     isAdmin       ? 'CHIPUROBO ADMIN' :
     isMakerSpace  ? 'MAKER SPACE'    :
@@ -147,38 +133,17 @@ function DashboardShell() {
   // Auto-close the drawer on route change.
   useEffect(() => { setMobileOpen(false); }, [location.pathname]);
 
-  // Update the browser title on every SPA route change. Learner pages move
-  // focus to the new page heading, which gives VoiceOver, NVDA and JAWS one
-  // concise announcement and a useful place to continue reading. Operational
-  // dashboards retain the live-region announcement because their page shells
-  // and headings vary more widely.
+  // Update the browser title on every SPA route change and say where we are.
+  // Learner pages have their own shell, which moves focus to the heading.
   useEffect(() => {
-    const title = getDashboardPageTitle(location.pathname, isLearner);
+    const title = getDashboardPageTitle(location.pathname);
     document.title = `${title} · ChipuRobo`;
     setRouteMessage('');
     const t = setTimeout(() => {
-      if (isLearner) {
-        const previousPath = previousLearnerPath.current;
-        previousLearnerPath.current = location.pathname;
-        // Keep the skip link first on an initial page load. Focus only moves
-        // after an in-app navigation to a learner destination; lesson
-        // workspaces manage their own, more specific heading focus.
-        if (previousPath === null || previousPath === location.pathname || !LEARNER_PAGE_TITLES[location.pathname]) return;
-        const main = document.getElementById('dashboard-main');
-        const heading = main?.querySelector<HTMLElement>('h1');
-        if (heading) {
-          heading.tabIndex = -1;
-          heading.focus();
-        } else {
-          main?.focus();
-        }
-        return;
-      }
-      previousLearnerPath.current = null;
       setRouteMessage(`Navigated to ${title}`);
     }, 100);
     return () => clearTimeout(t);
-  }, [location.pathname, isLearner]);
+  }, [location.pathname]);
 
   // Lock body scroll while drawer is open on mobile.
   useEffect(() => {
@@ -241,7 +206,7 @@ function DashboardShell() {
   };
 
   return (
-    <div className={`admin-zone min-h-screen bg-warm-50 ${isLearner ? 'block' : 'md:flex'}`}>
+    <div className={`admin-zone min-h-screen bg-warm-50 md:flex`}>
       {/* Skip link — keyboard/screen-reader users tab here first and
           jump straight past the sidebar nav to the page content */}
       <a
@@ -251,8 +216,7 @@ function DashboardShell() {
         Skip to main content
       </a>
 
-      {/* Live region for operational-dashboard route announcements. Learner
-          routes focus their new h1 instead, which avoids duplicate speech. */}
+      {/* Live region for operational-dashboard route announcements. */}
       <div
         id="dashboard-route-announcer"
         role="status"
@@ -263,9 +227,6 @@ function DashboardShell() {
         {routeMessage}
       </div>
 
-      {isLearner ? (
-        <LearnerHeader onSignOut={handleSignOut} />
-      ) : <>
       {/* ───── Mobile top bar (md:hidden) ───── */}
       <div className="md:hidden sticky top-0 z-30 flex items-center gap-3 border-b border-warm-200 bg-white px-3 py-2">
         <button
@@ -467,17 +428,17 @@ function DashboardShell() {
         <div className="px-5 py-4 border-t border-warm-200">
           <p className="text-xs text-gray-500 mb-1">Signed in as</p>
           {/* Learners usually have no name on file; their login carries the school code and admission number. */}
-          <p className="text-sm font-medium text-gray-900 truncate">{profile?.full_name || (isLearner ? user?.email?.split('@')[0] : null) || '—'}</p>
+          <p className="text-sm font-medium text-gray-900 truncate">{profile?.full_name || '—'}</p>
           <p className="text-xs text-gray-500 truncate">
             {school?.name ?? (isAdmin ? 'ChipuRobo admin' : '—')}
           </p>
-          {!isLearner && <span className={`mt-2 inline-block px-2 py-0.5 rounded-full text-[0.65rem] font-medium uppercase tracking-wide ${
+          <span className={`mt-2 inline-block px-2 py-0.5 rounded-full text-[0.65rem] font-medium uppercase tracking-wide ${
             isAdmin       ? 'bg-terracotta-100 text-terracotta-700' :
             isMakerSpace  ? 'bg-indigo-100 text-indigo-700' :
                             'bg-teal-100 text-teal-700'
           }`}>
             {roleLabel}
-          </span>}
+          </span>
           <button
             type="button"
             onClick={handleSignOut}
@@ -488,69 +449,16 @@ function DashboardShell() {
           </button>
         </div>
       </aside>
-      </>}
 
       {/* ───── Main ───── */}
       <main
         id="dashboard-main"
         tabIndex={-1}
-        // overflow-x-clip, not -hidden, for learners: -hidden turns <main> into
-        // a scroll container, and the lesson's sticky Back/Next bar would then
-        // stick below the bottom of the screen.
-        className={`flex-1 min-w-0 ${isLearner ? 'overflow-x-clip' : 'overflow-x-hidden'} focus:outline-none`}
+        className="flex-1 min-w-0 overflow-x-hidden focus:outline-none"
       >
         <Outlet />
       </main>
     </div>
-  );
-}
-
-/**
- * Learners use one compact header instead of the full-height operations
- * sidebar. The four destinations here are the only persistent choices they
- * need; quizzes, projects and the showcase remain large, visual cards on the
- * home screen. Labels stay visible and each link has a clear accessible name.
- */
-function LearnerHeader({ onSignOut }: { onSignOut: () => void | Promise<void> }) {
-  // Reporting from inside a lesson records which lesson it was, so the
-  // safeguarding lead has the context without the learner typing anything.
-  const assignmentId = useLocation().pathname.match(/^\/dashboard\/assignments\/([^/]+)$/)?.[1];
-  const assignment = useQuery({ queryKey: ['learning-assignment', assignmentId], queryFn: () => fetchAssignment(assignmentId!), enabled: !!assignmentId });
-  const lessonId = assignmentId ? assignment.data?.lesson_id : undefined;
-  const reportHref = lessonId ? `/dashboard/report-concern?lessonId=${encodeURIComponent(lessonId)}` : '/dashboard/report-concern';
-  return (
-    <header className="learner-header sticky top-0 z-30 border-b-2 border-slate-200 bg-white">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-3 py-2 sm:flex-nowrap sm:px-6">
-        <span className="flex min-h-11 shrink-0 items-center gap-2 px-1 text-slate-900">
-          <picture>
-            <source srcSet="/img/logo.webp" type="image/webp" />
-            <img src="/img/logo.png" alt="" width={30} height={30} className="h-8 w-8 pixel-crisp" />
-          </picture>
-          <span className="hidden font-pixel text-[0.62rem] tracking-wider sm:inline">
-            ChipuRobo<span className="text-teal-500" aria-hidden="true">_</span>
-          </span>
-        </span>
-
-        {/* No menu: learners move with Back and Next inside the lesson. Reporting
-            a concern and signing out stay one tap away. */}
-        <Link
-          to={reportHref}
-          className="ml-auto inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-base font-bold text-slate-800 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
-        >
-          <Flag className="h-5 w-5" aria-hidden="true" />Report a concern
-        </Link>
-
-        <button
-          type="button"
-          onClick={onSignOut}
-          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
-          aria-label="Sign out"
-          title="Sign out"
-        >
-          <LogOut className="h-5 w-5" aria-hidden="true" />
-        </button>
-      </div>
-    </header>
   );
 }
 
