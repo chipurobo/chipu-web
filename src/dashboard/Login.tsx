@@ -95,15 +95,15 @@ export function LearnerLogin() {
             {(schools.data ?? []).map((school) => <option key={school.id} value={school.code}>{school.name}</option>)}
           </select><Icon name="down" />
         </div>
-        {problems.school && <p id="school-problem" className="cr-error"><Icon name="warn" size={18} />{problems.school}</p>}
-        {schools.isError && <div role="alert" className="cr-error">We couldn’t load the schools. Check your connection. <button type="button" className="login-again" onClick={() => void schools.refetch()}>Try again</button></div>}
+        {problems.school && <p id="school-problem" tabIndex={0} className="cr-error"><Icon name="warn" size={18} />{problems.school}</p>}
+        {schools.isError && <div role="alert" tabIndex={0} className="cr-error">We couldn’t load the schools. Check your connection. <button type="button" className="login-again" onClick={() => void schools.refetch()}>Try again</button></div>}
       </div>
       <div className="login-field">
         <label htmlFor="admission">Admission number</label>
         <input id="admission" type="text" inputMode="numeric" maxLength={4} autoComplete="username" autoCapitalize="off" spellCheck={false}
           aria-required="true" aria-invalid={!!problems.admission || undefined} aria-describedby={problems.admission ? 'admission-problem' : undefined}
           className="login-input login-admission" placeholder="0001" value={admission} onChange={(e) => { setAdmission(e.target.value.replace(/[^0-9]/g, '')); fixed('admission'); }} />
-        {problems.admission && <p id="admission-problem" className="cr-error"><Icon name="warn" size={18} /><span>{problems.admission}</span></p>}
+        {problems.admission && <p id="admission-problem" tabIndex={0} className="cr-error"><Icon name="warn" size={18} /><span>{problems.admission}</span></p>}
       </div>
     </LoginShell>
   );
@@ -173,6 +173,8 @@ function LoginShell({ title, form, onSubmit, canSubmit, summary, children }: {
 }) {
   const { sessionExpired } = useAuth();
   const { submitting, error, errorRef } = form;
+  // Learners move through a page with Tab alone, so on their page the words are Tab stops too.
+  const words = title === 'Learner sign in' ? 0 : undefined;
   // The page title is the first thing a screen reader says on arrival.
   useEffect(() => { document.title = `${title} · ChipuRobo`; }, [title]);
 
@@ -187,8 +189,8 @@ function LoginShell({ title, form, onSubmit, canSubmit, summary, children }: {
 
       <main className="login-main">
         <section className="login-welcome" aria-labelledby="login-welcome-title">
-          <h2 id="login-welcome-title">Learn to program<br />{' '}with Chipu.</h2>
-          <div className="login-art" role="img" aria-label="Chipu, the black and green ChipuRobo robot, waves. Around Chipu are the words Build it and Try something new.">
+          <h2 tabIndex={words} id="login-welcome-title">Learn to program<br />{' '}with Chipu.</h2>
+          <div className="login-art" tabIndex={words} role="img" aria-label="Chipu, the black and green ChipuRobo robot, waves. Around Chipu are the words Build it and Try something new.">
             <div aria-hidden="true" className="login-scene">
               <Art name="chipu" className="login-chipu" />
               <span className="login-sticker is-build"><Icon name="blocks" />Build it.</span>
@@ -199,9 +201,9 @@ function LoginShell({ title, form, onSubmit, canSubmit, summary, children }: {
         </section>
 
         <section className="login-card" aria-labelledby="login-title">
-          <div className="login-title"><span className="login-face"><Art name="face" /></span><h1 id="login-title">{title}</h1></div>
-          {sessionExpired && <div role="status" className="login-notice">Your session ended. Please sign in again.</div>}
-          {error && <div id="login-error" ref={errorRef} tabIndex={-1} role="alert" className="login-error"><Icon name="warn" /><div><p>{error}</p>{summary}</div></div>}
+          <div className="login-title"><span className="login-face"><Art name="face" /></span><h1 tabIndex={words} id="login-title">{title}</h1></div>
+          {sessionExpired && <div role="status" tabIndex={words} className="login-notice">Your session ended. Please sign in again.</div>}
+          {error && <div id="login-error" ref={errorRef} tabIndex={words ?? -1} role="alert" className="login-error"><Icon name="warn" /><div><p>{error}</p>{summary}</div></div>}
 
           <form id="login-form" tabIndex={-1} noValidate={title === 'Learner sign in'} onSubmit={onSubmit} aria-busy={submitting}>
             {/* Only here to disable every field while signing in. The heading

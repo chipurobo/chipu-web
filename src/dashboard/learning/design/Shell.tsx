@@ -2,6 +2,9 @@
  * The frame around every learner page: header, menu and the Report a Concern
  * card, as the product mockups draw them. A lesson fills the whole page, so it
  * asks for the frame to be left off.
+ *
+ * Tab reaches the words as well as the buttons: our learners move through a page
+ * with Tab alone, so every heading, line of text and picture is a Tab stop.
  */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
@@ -40,7 +43,7 @@ export function LearnerShell() {
     const wait = setTimeout(() => {
       due.current = false;
       const heading = document.querySelector<HTMLElement>('#dashboard-main h1');
-      if (heading) { heading.tabIndex = -1; heading.focus(); } else document.getElementById('dashboard-main')?.focus();
+      if (heading) { if (!heading.hasAttribute('tabindex')) heading.tabIndex = -1; heading.focus(); } else document.getElementById('dashboard-main')?.focus();
     }, 60);
     return () => clearTimeout(wait);
   }, [pathname, bare]);
@@ -61,7 +64,7 @@ export function LearnerShell() {
           return <li key={item.to}><Link to={item.to} className={here ? 'is-here' : undefined} aria-current={pathname === item.to ? 'page' : here ? 'true' : undefined}>
             <span className="cr-nav-tile"><Icon name={item.icon} /></span>{item.label}</Link></li>;
         })}</ul></nav>
-        <section className="cr-worry" aria-label="Need help?"><p>Something worrying you, online or in class? You can tell us privately.</p><ConcernButton where={document.title} /></section>
+        <section className="cr-worry" aria-label="Need help?"><p tabIndex={0}>Something worrying you, online or in class? You can tell us privately.</p><ConcernButton where={document.title} /></section>
       </div>}
       <main id="dashboard-main" tabIndex={-1} className={bare || drawn.test(pathname) ? undefined : 'admin-zone'}><Outlet context={setBare} /></main>
     </div>
@@ -100,7 +103,7 @@ export function Page({ title, trail, children }: { title: string; trail?: { to: 
   return <div className="cr-page">
     {trail && <nav aria-label="Breadcrumb" className="cr-crumbs"><ol>
       {trail.map((item) => <li key={item.to}><Link to={item.to}>{item.label}</Link><Icon name="right" size={14} /></li>)}
-      <li><span aria-current="page">{title}</span></li>
+      <li><span tabIndex={0} aria-current="page">{title}</span></li>
     </ol></nav>}
     {children}
   </div>;

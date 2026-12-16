@@ -49,12 +49,12 @@ function ConcernDialog({ where, onClose }: { where: string; onClose: () => void 
   return (
     <Dialog title="Report a Concern" icon="flag" tone="warn" onClose={onClose}>
       {!profile || !school ? <>
-        <p>Sign in first, then you can tell us privately.</p>
-        <p>If you can’t sign in, or you feel unsafe right now, talk to a teacher or an adult you trust. They can write to us at <a href={`mailto:${INBOX}`}>{INBOX}</a>.</p>
+        <p tabIndex={0}>Sign in first, then you can tell us privately.</p>
+        <p tabIndex={0}>If you can’t sign in, or you feel unsafe right now, talk to a teacher or an adult you trust. They can write to us at <a href={`mailto:${INBOX}`}>{INBOX}</a>.</p>
         <button type="button" className="cr-btn" onClick={onClose}>Back to where I was</button>
       </> : send.isSuccess ? <>
-        <p ref={thanks} tabIndex={-1} className="cr-dialog-thanks">Thank you for telling us.</p>
-        <p>The ChipuRobo safeguarding team will see your message. If you feel unsafe right now, talk to a teacher or an adult you trust.</p>
+        <p ref={thanks} tabIndex={0} className="cr-dialog-thanks">Thank you for telling us.</p>
+        <p tabIndex={0}>The ChipuRobo safeguarding team will see your message. If you feel unsafe right now, talk to a teacher or an adult you trust.</p>
         <button type="button" className="cr-btn" onClick={onClose}>Back to where I was</button>
       </> : <form onSubmit={submit} noValidate>
         <fieldset aria-describedby={missing ? 'concern-missing' : undefined}>
@@ -65,13 +65,13 @@ function ConcernDialog({ where, onClose }: { where: string; onClose: () => void 
         </fieldset>
         <label htmlFor="concern-more" className="cr-label">Tell us more (optional)</label>
         <textarea id="concern-more" rows={3} value={more} onChange={(event) => setMore(event.target.value)} />
-        {missing && <p id="concern-missing" role="alert" className="cr-error"><Icon name="warn" size={18} />Choose what it is about.</p>}
-        {send.isError && <p role="alert" className="cr-error"><Icon name="warn" size={18} />It was not sent. Check your connection and try again, or tell an adult you trust.</p>}
+        {missing && <p id="concern-missing" role="alert" tabIndex={0} className="cr-error"><Icon name="warn" size={18} />Choose what it is about.</p>}
+        {send.isError && <p role="alert" tabIndex={0} className="cr-error"><Icon name="warn" size={18} />It was not sent. Check your connection and try again, or tell an adult you trust.</p>}
         <div className="cr-row">
           <button type="submit" className="cr-btn" aria-disabled={send.isPending || undefined}>{send.isPending ? 'Sending…' : 'Send privately'}</button>
           <button type="button" className="cr-btn is-quiet" onClick={onClose}>Cancel</button>
         </div>
-        <p className="cr-note">Only ChipuRobo’s safeguarding team can read it. You are not in trouble for telling us.</p>
+        <p tabIndex={0} className="cr-note">Only ChipuRobo’s safeguarding team can read it. You are not in trouble for telling us.</p>
       </form>}
     </Dialog>
   );
