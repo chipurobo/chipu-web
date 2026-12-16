@@ -1,7 +1,7 @@
 /** A learner's Home: hello, the lesson to go on with, and the challenge of the week. */
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../lib/auth';
-import { Art, Dot, Icon, Star } from './design/Parts';
+import { Art, Dot, Icon } from './design/Parts';
 import { firstName } from './design/frame';
 import { Page } from './design/Shell';
 import { useLesson } from './design/useLesson';
@@ -26,7 +26,7 @@ export function LearnerHome() {
       <div className="cr-hero-words">
         <p className="cr-date">{today}</p>
         <h1>Habari{name ? `, ${name}` : ''}!</h1>
-        <p>{finished ? `You finished Lesson ${lesson.number}: ${lesson.name}${last ? ` Lesson ${lesson.number + 1} is coming soon.` : ''}` : 'Imagine. Invent. Improve. Every great idea starts with one small step, so what will you build today?'}</p>
+        <p>{finished ? `You finished Lesson ${lesson.number}: ${lesson.name}${last ? ` Lesson ${lesson.number + 1} is coming soon.` : ''}` : lesson.state === 'going' ? `You have done ${lesson.done} of ${lesson.activities.length} activities in Lesson ${lesson.number}.` : lesson.found ? `Lesson ${lesson.number} is ready for you.` : 'Your lessons will show here.'}</p>
         {finished ? <Link to="/dashboard/courses" className="cr-btn has-dot">{say.hero}<Dot name="arrow" /></Link>
           : lesson.found && <button type="button" className="cr-btn has-dot" aria-disabled={lesson.opening || undefined} onClick={() => lesson.open()}>{say.hero}<Dot name="arrow" /></button>}
       </div>
@@ -39,7 +39,7 @@ export function LearnerHome() {
           : lesson.loading ? <p role="status" className="cr-soon">Finding your lesson…</p>
             : !lesson.found ? <p className="cr-soon">No lesson yet. Ask your teacher what to do today.</p> : <>
               <div className="cr-lesson">
-                <p className="cr-eyebrow">COMPUTER STUDIES · LESSON {lesson.number}</p>
+                <p className="cr-eyebrow">Computer Studies, Lesson {lesson.number}</p>
                 <h3>{lesson.title}</h3>
                 {lesson.activities.length > 0 && <>
                   <p className={finished ? 'cr-next is-done' : 'cr-next'}>{finished ? 'Lesson complete' : <>{say.next}<strong>{lesson.activities[Math.min(lesson.done, lesson.activities.length - 1)].title}</strong></>}</p>
@@ -55,10 +55,10 @@ export function LearnerHome() {
             </>}
       </section>
       <section className="cr-card cr-challenge" aria-labelledby="home-challenge">
-        <p className="cr-challenge-chip"><Star />Challenge of the week</p>
+        <p className="cr-challenge-chip">Challenge of the week</p>
         <h2 id="home-challenge">Sort the morning routine</h2>
         <p>Wake up, brush, dress, breakfast… can you put the steps in the right order?</p>
-        <ol className="cr-dots" aria-hidden="true"><li style={{ background: '#1F6FD1' }}>1</li><li style={{ background: '#1B7A3A' }}>2</li><li style={{ background: '#8A4B00' }}>3</li><li>?</li></ol>
+        <ol className="cr-dots" aria-hidden="true"><li>1</li><li>2</li><li>3</li><li>?</li></ol>
         <p className="cr-count"><Icon name="clock" size={18} />About 5 minutes</p>
         <p className="cr-push" id="challenge-soon">This challenge is coming soon.</p>
         <button type="button" className="cr-btn is-dark has-dot" aria-disabled="true" aria-describedby="challenge-soon">Try the challenge<Dot name="arrow" /></button>

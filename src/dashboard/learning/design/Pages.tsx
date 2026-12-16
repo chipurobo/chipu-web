@@ -16,8 +16,8 @@ const stateWord = { new: 'Not started', going: 'In progress', complete: 'Complet
 const State = ({ state }: { state: keyof typeof stateWord }) => <span className={`cr-state ${state === 'complete' ? 'is-done' : state === 'going' ? 'is-now' : ''}`}>{stateWord[state]}</span>;
 const Trouble = ({ error }: { error: unknown }) => (error ? <p role="alert" className="cr-error"><Icon name="warn" size={18} />We couldn’t load this. Check your connection, then load the page again.</p> : null);
 
-function Item({ to, icon, tile = '', title, about, state }: { to: string; icon: IconName; tile?: string; title: string; about: string; state: keyof typeof stateWord }) {
-  return <Link to={to} className="cr-item"><span className={`cr-tile ${tile}`}><Icon name={icon} /></span><span><b>{title}</b><small>{about}</small></span><State state={state} /><Icon name="right" /></Link>;
+function Item({ to, icon, title, about, state }: { to: string; icon: IconName; title: string; about: string; state: keyof typeof stateWord }) {
+  return <Link to={to} className="cr-item"><span className={"cr-tile"}><Icon name={icon} /></span><span><b>{title}</b><small>{about}</small></span><State state={state} /><Icon name="right" /></Link>;
 }
 
 export function MyCourses() {
@@ -27,7 +27,7 @@ export function MyCourses() {
     <p>Choose a subject to see its topics and lessons.</p>
     <section className="cr-card" aria-labelledby="subjects"><h2 id="subjects">Subjects</h2>
       <Trouble error={lesson.error} />
-      <Item to={at.subject} icon="screen" title="Computer Studies" about="1 topic · 1 lesson" state={lesson.state} /></section>
+      <Item to={at.subject} icon="screen" title="Computer Studies" about="1 topic, 1 lesson" state={lesson.state} /></section>
     <p className="cr-dashed"><span className="cr-tile is-grey"><Icon name="book" /></span>More subjects will appear here when your teacher adds them.</p>
   </Page>;
 }
@@ -38,7 +38,7 @@ export function ComputerStudies() {
     <div className="cr-banner"><span className="cr-tile"><Icon name="screen" size={30} /></span><div><h1>Computer Studies</h1><p>Grade 10 and below. Topics follow the Computer Studies curriculum.</p></div></div>
     <section className="cr-card" aria-labelledby="topics"><h2 id="topics">Topics</h2>
       <Trouble error={lesson.error} />
-      <Item to={at.topic} icon="code" tile="is-mint" title="Program Development" about="Strand 3.2 · 1 lesson available" state={lesson.state} /></section>
+      <Item to={at.topic} icon="code" title="Program Development" about="Strand 3.2. 1 lesson available" state={lesson.state} /></section>
   </Page>;
 }
 
@@ -50,11 +50,11 @@ function facts(lesson: ReturnType<typeof useLesson>) {
 export function ProgramDevelopment() {
   const lesson = useLesson();
   return <Page title="Program Development" trail={trail.slice(0, 3)}>
-    <div className="cr-banner is-mint"><span className="cr-tile"><Icon name="code" size={30} /></span><div><h1>Program Development</h1><p>Strand 3.2 · Learn how people give computers steps to follow.</p></div></div>
+    <div className="cr-banner"><span className="cr-tile"><Icon name="code" size={30} /></span><div><h1>Program Development</h1><p>Strand 3.2. Learn how people give computers steps to follow.</p></div></div>
     <section className="cr-card" aria-labelledby="lessons"><h2 id="lessons">Lessons</h2>
       <Trouble error={lesson.error} />
       {lesson.loading ? <p role="status" className="cr-soon">Finding your lessons…</p> : lesson.found && <Link to={at.lesson} className="cr-item">
-        <span className="cr-tile cr-num" aria-hidden="true">{lesson.number}</span><span><b>Lesson {lesson.number}: {lesson.title}</b><small>{facts(lesson).join(' · ')}</small></span><State state={lesson.state} /><Icon name="right" /></Link>}
+        <span className="cr-tile cr-num" aria-hidden="true">{lesson.number}</span><span><b>Lesson {lesson.number}: {lesson.title}</b><small>{facts(lesson).join(', ')}</small></span><State state={lesson.state} /><Icon name="right" /></Link>}
       <div className="cr-item is-off"><span className="cr-tile is-grey"><Icon name="lock" /></span><span><b>Lesson {lesson.number + 1}</b><small>Coming soon</small></span></div>
     </section>
   </Page>;
@@ -66,7 +66,7 @@ export function LessonPage() {
   const icons: IconName[] = ['clock', 'list', 'film'];
   return <Page title={`Lesson ${lesson.number}`} trail={trail}>
     <section className="cr-lead" aria-label="About this lesson"><div>
-      <p className="cr-eyebrow">PROGRAM DEVELOPMENT · LESSON {lesson.number}</p>
+      <p className="cr-eyebrow">Program Development, Lesson {lesson.number}</p>
       <h1>{lesson.name || 'Your lesson'}</h1>
       {lesson.more && <p>{lesson.more}</p>}
       <ul className="cr-facts">{facts(lesson).map((fact, n) => <li key={fact}><Icon name={icons[n]} size={18} />{fact}</li>)}</ul>
@@ -80,12 +80,12 @@ export function LessonPage() {
       <section className="cr-card" aria-labelledby="goals">
         {!!about?.goals?.length && <><h2 id="goals">What you will learn</h2>
           <ol className="cr-goals">{about.goals.map((goal, n) => <li key={goal}><span aria-hidden="true">{n + 1}</span>{goal}</li>)}</ol></>}
-        <h2 id={about?.goals?.length ? undefined : 'goals'} style={{ fontSize: 24 }}>Made for every learner</h2>
+        <h2 id={about?.goals?.length ? undefined : 'goals'} style={{ fontSize: 24 }}>How this lesson works</h2>
         <ul className="cr-dotted">
-          <li>All teaching is on-screen text that screen readers can read.</li>
-          <li>Every video has captions and a written version.</li>
-          <li>Two screens have an extra explanation with an optional Listen button. Nothing plays by itself.</li>
-          <li>Activities use select and place. No dragging is needed.</li>
+          <li>Screen readers can read everything on the screen.</li>
+          <li>You can read every video as text.</li>
+          <li>Two screens have a Listen button. Sound only plays when you press it.</li>
+          <li>You choose a card, then choose its place. You never need to drag.</li>
         </ul>
       </section>
       <section className="cr-card" aria-labelledby="acts"><h2 id="acts">Activities</h2>

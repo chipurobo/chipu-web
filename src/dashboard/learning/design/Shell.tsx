@@ -14,11 +14,11 @@ import { firstName } from './frame';
 import { Art, Brand, Icon, type IconName } from './Parts';
 import './learner.css';
 
-const menu: { to: string; icon: IconName; tile: string; label: string; also?: string }[] = [
-  { to: '/dashboard', icon: 'home', tile: '#E8F3FC', label: 'Home' },
-  { to: '/dashboard/courses', icon: 'book', tile: '#E8F3FC', label: 'My Courses' },
-  { to: '/dashboard/feedback', icon: 'chat', tile: '#FFF3DE', label: 'Feedback' },
-  { to: '/dashboard/ranking', icon: 'trophy', tile: '#F1ECFB', label: 'Leaderboard' },
+const menu: { to: string; icon: IconName; label: string; also?: string }[] = [
+  { to: '/dashboard', icon: 'home', label: 'Home' },
+  { to: '/dashboard/courses', icon: 'book', label: 'My Courses' },
+  { to: '/dashboard/feedback', icon: 'chat', label: 'Feedback' },
+  { to: '/dashboard/ranking', icon: 'trophy', label: 'Leaderboard' },
 ];
 /** Pages drawn in the new look. Older learner pages keep their own styles inside the frame. */
 const drawn = /^\/dashboard(\/(courses|feedback|ranking|settings)(\/.*)?)?\/?$/;
@@ -59,7 +59,7 @@ export function LearnerShell() {
         <nav aria-label="Main" className="cr-nav"><ul>{menu.map((item) => {
           const here = item.to === '/dashboard' ? pathname === item.to : pathname.startsWith(item.to);
           return <li key={item.to}><Link to={item.to} className={here ? 'is-here' : undefined} aria-current={pathname === item.to ? 'page' : here ? 'true' : undefined}>
-            <span className="cr-nav-tile" style={{ '--tile': item.tile } as never}><Icon name={item.icon} /></span>{item.label}</Link></li>;
+            <span className="cr-nav-tile"><Icon name={item.icon} /></span>{item.label}</Link></li>;
         })}</ul></nav>
         <section className="cr-worry" aria-label="Need help?"><p>Something worrying you, online or in class? You can tell us privately.</p><ConcernButton where={document.title} /></section>
       </div>}

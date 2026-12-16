@@ -33,13 +33,13 @@ function Placed({ text, slot }: { text: string; slot?: ArtSlot }) {
   if (!slot) return <>{text}</>;
   return <>{piecesOf(text, slot).map((piece, n) => piece.color ? <span key={n} className="sl-tint" style={{ '--tint': piece.color } as never}>{piece.text}</span> : <Fragment key={n}>{piece.text}</Fragment>)}</>;
 }
-const spot = (slot?: ArtSlot) => (slot ? { style: lookOf(slot), 'data-at': true } : {});
+const spot = (slot?: ArtSlot) => (slot ? { style: lookOf(slot), 'data-at': slot.centre ? 'middle' : 'left' } : {});
 
 /** The bar over every lesson screen. */
 function TopBar({ title, label, at, total, video, onExit }: { title: string; label: string; at: number; total: number; video?: Extract<LessonScreen, { kind: 'video' }>; onExit: () => void }) {
   const [open, setOpen] = useState<'' | 'text' | 'settings'>('');
   return <div className="sl-top">
-    <h1 className="sl-top-title"><Art name="face" className="cr-brand-face" />Lesson 1 · {shortTitle(title)}</h1>
+    <h1 className="sl-top-title"><Art name="face" className="cr-brand-face" />Lesson 1: {shortTitle(title)}</h1>
     <div className="sl-top-progress">
       <p>{label}</p>
       <ol aria-hidden="true">{Array.from({ length: total }, (_, n) => <li key={n} data-state={n < at ? 'done' : n === at ? 'now' : undefined} />)}</ol>
@@ -100,7 +100,7 @@ function StageView({ screen, art, state, heading, chip, place, headingRef, child
   const at = screen.banner ? slots.banner : heading === chip ? slots.chip : undefined;
   // With a banner as the heading, the activity label stays part of the picture.
   const drawn = (state && art?.states?.[state]) || art?.art || '';
-  const svg = `<svg viewBox="0 0 960 540" focusable="false">${at && at === slots.chip ? drawn : drawn.replace(/class="w" ([^>]*>(?:Activity \d|Optional) · )/, '$1')}</svg>`;
+  const svg = `<svg viewBox="0 0 960 540" focusable="false">${at && at === slots.chip ? drawn : drawn.replace(/class="w" ([^>]*>(?:Activity \d|Optional): )/, '$1')}</svg>`;
   let step = 0;
   return <section className={`sl-canvas${art ? ' has-art' : ''} is-${screen.kind}`} aria-labelledby="stage-heading">
     <h2 id="stage-heading" ref={headingRef} tabIndex={0} className={screen.kind === 'results' ? 'sl-heading is-results' : 'sl-heading'} {...spot(at)}>
@@ -213,9 +213,9 @@ export function ScreenLesson({ assignmentId, lessonId, title, design, submission
 
   const score = scoreFor('end');
   const level = score.total > 0 && score.correct >= score.total ? 'all' : score.total > 0 && score.correct === score.total - 1 ? 'most' : 'few';
-  const chip = `Activity ${number + 1} · ${screen.chip ?? activities[number].title}`;
+  const chip = `Activity ${number + 1}: ${screen.chip ?? activities[number].title}`;
   const name = screen.kind === 'results' ? screen.banners?.[level] ?? screen.lines[level] : screen.banner ?? chip;
-  const label = `Activity ${number + 1} of ${activities.length} · ${activities[number].title}`;
+  const label = `Activity ${number + 1} of ${activities.length}: ${activities[number].title}`;
   const state = screen.kind === 'order' ? mood : screen.kind === 'results' ? (level === 'few' ? 'few' : undefined)
     : pick.outcome ? (pick.outcome === 'correct' ? 'right' : 'reveal') : pick.wrong.length ? 'wrong' : undefined;
   const picture = art?.screens[index];
@@ -261,7 +261,7 @@ export function TalkScreen({ lessonId, title, design, onBack }: { lessonId: stri
   useEffect(() => { heading.current?.focus(); }, [art]);
   if (!screen || screen.kind !== 'talk') return null;
   return <div className="cr sl" data-still={settings.still || undefined}>
-    <TopBar title={title} label="Optional · Talk with a friend (teacher-led)" at={design.activities.length - 1} total={design.activities.length} onExit={() => navigate('/dashboard')} />
+    <TopBar title={title} label="Optional: Talk with a friend (teacher-led)" at={design.activities.length - 1} total={design.activities.length} onExit={() => navigate('/dashboard')} />
     {art === undefined ? <p role="status" className="sl-loading">Opening…</p> : <div className="sl-page">
       <div className="sl-stage"><StageView screen={screen} art={art?.screens.find((item) => item.step === 'Optional')} heading={screen.banner ?? 'Talk with a friend'} chip="" place="Optional." headingRef={heading}>
         <TalkTimer seconds={screen.waitSeconds ?? 120} />
