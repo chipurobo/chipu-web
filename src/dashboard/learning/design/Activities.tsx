@@ -83,7 +83,7 @@ export function Spot({ screen, state, onState }: { screen: Of<'spot'>; state: Pi
   }
   return <div className="sl-spot">
     <p tabIndex={0} className="sl-spot-title">{screen.title}</p>
-    <p className={state.feedback ? 'sr-only' : 'sl-spot-question'} id="spot-question">{screen.question}</p>
+    <p tabIndex={state.feedback ? undefined : 0} className={state.feedback ? 'sr-only' : 'sl-spot-question'} id="spot-question">{screen.question}</p>
     <ol aria-labelledby="spot-question">
       {screen.lines.map((line, n) => {
         const found = !!state.outcome && state.answer === n; const fine = state.wrong.includes(n);
@@ -158,7 +158,7 @@ export function Order({ screen, art, solved, onMood, onSolved }: {
   const edge = (card: number) => ({ borderColor: art?.cards[name(card)]?.color });
   return <div className="sl-order">
     <p tabIndex={0} className="sl-order-how">{screen.instruction}</p>
-    <h3 className="sl-order-title">Step cards</h3>
+    <h3 tabIndex={0} className="sl-order-title">Step cards</h3>
     <ul className="sl-cards" aria-label="Step cards">
       {screen.start.map((card, slot) => places.includes(card) ? null : <li key={card} style={{ gridColumn: slot + 1 }}>
         <button ref={(node) => { cards.current[card] = node; }} type="button" className="sl-card" style={edge(card)} aria-pressed={selected === card} onClick={() => select(card)}>
@@ -214,7 +214,7 @@ export function TalkTimer({ seconds }: { seconds: number }) {
   const clock = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
   return <div className="sl-timer">
     <svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="26" /><circle cx="30" cy="30" r="26" className="is-left" pathLength="100" strokeDasharray={`${(left / seconds) * 100} 100`} /></svg>
-    <p role="timer" aria-label={`Time left to talk: ${clock}`}>{clock}</p>
+    <p role="timer" tabIndex={0} aria-label={`Time left to talk: ${clock}`}>{clock}</p>
     <p role="status" className="sr-only">{left === 0 ? 'Time is up. You can go back to the lesson page.' : ''}</p>
   </div>;
 }

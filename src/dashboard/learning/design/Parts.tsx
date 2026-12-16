@@ -20,8 +20,9 @@ export function Icon({ name, size = 20, fill = false }: { name: IconName; size?:
 /** The small lime circle inside the big buttons. */
 export const Dot = ({ name }: { name: 'arrow' | 'play' }) => <span aria-hidden="true" className="cr-dot"><Icon name={name} size={16} /></span>;
 
-/** A drawing from the design. Always beside words that say the same thing, so it is hidden from screen readers. */
-export function Art({ name, className }: { name: keyof typeof art; className?: string }) {
+/** A drawing from the design. With a label it is a picture Tab can reach; without one it only decorates words beside it, so it is hidden from screen readers. */
+export function Art({ name, className, label }: { name: keyof typeof art; className?: string; label?: string }) {
+  if (label) return <div role="img" aria-label={label} tabIndex={0} className={className} dangerouslySetInnerHTML={{ __html: art[name] }} />;
   return <span aria-hidden="true" className={className} dangerouslySetInnerHTML={{ __html: art[name] }} />;
 }
 export function Brand({ children }: { children?: ReactNode }) {

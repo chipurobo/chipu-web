@@ -3,9 +3,10 @@
  * word on it as real text in the same place, so it can be read aloud, enlarged
  * and reached with Tab. Below 960 px the picture comes first and the words
  * follow it. Order on every screen: heading, picture, words, activity, text
- * card, explanation, then Back and Next.
+ * card, explanation, then Back and Next. Every new screen starts at the top bar,
+ * so Report a Concern, Accessibility and Exit come before the card each time.
  */
-import { Fragment, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { Fragment, useEffect, useRef, useState, type FocusEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { fetchQuizAttempts, listQuizzes, submitQuiz, type LearningQuiz } from '../../../lib/learningOutcomes';
@@ -36,12 +37,13 @@ function Placed({ text, slot }: { text: string; slot?: ArtSlot }) {
 const spot = (slot?: ArtSlot) => (slot ? { style: lookOf(slot), 'data-at': slot.centre ? 'middle' : 'left' } : {});
 
 /** The bar over every lesson screen. */
-function TopBar({ title, label, at, total, video, onExit }: { title: string; label: string; at: number; total: number; video?: Extract<LessonScreen, { kind: 'video' }>; onExit: () => void }) {
+function TopBar({ title, place, label, at, total, video, topRef, onExit }: { title: string; /** Which screen this is, read after the title. */ place: string; label: string; at: number; total: number; topRef: React.RefObject<HTMLHeadingElement>; video?: Extract<LessonScreen, { kind: 'video' }>; onExit: () => void }) {
   const [open, setOpen] = useState<'' | 'text' | 'settings'>('');
   return <div className="sl-top">
-    <h1 className="sl-top-title"><Art name="face" className="cr-brand-face" />Lesson 1: {shortTitle(title)}</h1>
+    <h1 ref={topRef} tabIndex={0} className="sl-top-title"><Art name="face" className="cr-brand-face" /><span>Lesson 1: {shortTitle(title)}<span className="sr-only"> {place}</span></span></h1>
+    <a href="#stage-heading" className="cr-skip" onClick={(event) => { event.preventDefault(); document.getElementById('stage-heading')?.focus(); }}>Skip to the lesson card</a>
     <div className="sl-top-progress">
-      <p>{label}</p>
+      <p tabIndex={0}>{label}</p>
       <ol aria-hidden="true">{Array.from({ length: total }, (_, n) => <li key={n} data-state={n < at ? 'done' : n === at ? 'now' : undefined} />)}</ol>
     </div>
     <div className="sl-top-buttons">
@@ -53,7 +55,7 @@ function TopBar({ title, label, at, total, video, onExit }: { title: string; lab
     {open === 'text' && video && <VideoText screen={video} onClose={() => setOpen('')} />}
     {open === 'settings' && <Dialog title="Accessibility" onClose={() => setOpen('')}>
       <SettingRows />
-      <p className="cr-note">Keyboard: Tab to move, Enter or Space to choose. Listen buttons never play by themselves.</p>
+      <p tabIndex={0} className="cr-note">Keyboard: Tab to move, Enter or Space to choose. Listen buttons never play by themselves.</p>
     </Dialog>}
   </div>;
 }
@@ -68,7 +70,7 @@ function Moves({ back, next, label = 'Next', off, why, hint }: { hint?: string; 
   // aria-disabled, never disabled: the buttons keep their place in the Tab order.
   return <nav className="sl-moves" aria-label="Back and next" onKeyDown={arrows}>
     <button type="button" className="sl-back" aria-disabled={!back || undefined} onClick={back}><Icon name="left" />Back</button>
-    {hint && <p className="sl-hint">{hint}</p>}
+    {hint && <p tabIndex={0} className="sl-hint">{hint}</p>}
     <button type="button" className="sl-next" aria-disabled={off || undefined} onClick={() => (off ? why?.() : next())}>{label}<Icon name="right" /></button>
   </nav>;
 }
@@ -83,17 +85,20 @@ function Explanation({ text, listen, slot }: { text: string; listen: boolean; sl
     stop.current = speak(text, () => { stop.current = null; setState('Listen again'); });
   }
   return <div className="sl-explain">
-    <h3 className="sl-explain-title" {...spot(slot && { ...slot, y: slot.y - 16, h: 15, fs: 12, lh: 1.25, fw: 700, color: '#1b7a3a' })}>Explanation</h3>
+    <h3 tabIndex={0} className="sl-explain-title" {...spot(slot && { ...slot, y: slot.y - 16, h: 15, fs: 12, lh: 1.25, fw: 700, color: '#1b7a3a' })}>Explanation</h3>
     <p tabIndex={0} className="sl-explain-text" {...spot(slot)}><Placed text={text} slot={slot} /></p>
     {listen && 'speechSynthesis' in window && <button type="button" className="sl-listen" aria-label={state === 'Stop' ? 'Stop reading the explanation' : `${state} to the explanation`} onClick={toggle}>
       <Icon name={state === 'Stop' ? 'pause' : 'sound'} />{state}</button>}
   </div>;
 }
 
+/** A picture taller than the page opens at its top when Tab reaches it, not at its foot. */
+const fromTheTop = ({ currentTarget }: FocusEvent<HTMLElement>) => { if (currentTarget.matches(':focus-visible')) requestAnimationFrame(() => currentTarget.scrollIntoView({ block: 'start' })); };
+
 /** The stage: picture, words and whatever the learner does on this screen. */
-function StageView({ screen, art, state, heading, chip, place, headingRef, children, after }: {
+function StageView({ screen, art, state, heading, chip, place, children, after }: {
   screen: LessonScreen; art?: ArtScreen; state?: string; heading: string; chip: string; place: string;
-  headingRef: React.RefObject<HTMLHeadingElement>; children?: ReactNode; after?: ReactNode;
+  children?: ReactNode; after?: ReactNode;
 }) {
   const slots = art?.slots ?? {};
   // Without a banner the activity label is the heading. A banner the page writes itself has no place in the picture.
@@ -103,10 +108,10 @@ function StageView({ screen, art, state, heading, chip, place, headingRef, child
   const svg = `<svg viewBox="0 0 960 540" focusable="false">${at && at === slots.chip ? drawn : drawn.replace(/class="w" ([^>]*>(?:Activity \d|Optional): )/, '$1')}</svg>`;
   let step = 0;
   return <section className={`sl-canvas${art ? ' has-art' : ''} is-${screen.kind}`} aria-labelledby="stage-heading">
-    <h2 id="stage-heading" ref={headingRef} tabIndex={0} className={screen.kind === 'results' ? 'sl-heading is-results' : 'sl-heading'} {...spot(at)}>
+    <h2 id="stage-heading" tabIndex={0} className={screen.kind === 'results' ? 'sl-heading is-results' : 'sl-heading'} {...spot(at)}>
       <span className="sr-only">{place} </span><Placed text={heading} slot={at} />
     </h2>
-    {art && <div className="sl-picture" {...(screen.alt ? { role: 'img', tabIndex: 0, 'aria-label': `Picture: ${screen.alt}` } : {})}>
+    {art && <div className="sl-picture" onFocus={fromTheTop} {...(screen.alt ? { role: 'img', tabIndex: 0, 'aria-label': `Picture: ${screen.alt}` } : {})}>
       <div aria-hidden="true" className="sl-art" dangerouslySetInnerHTML={{ __html: svg }} /></div>}
     {!art && screen.alt && <p tabIndex={0} className="sl-alt"><strong>Picture: </strong>{screen.alt}</p>}
     {!!screen.words?.length && <div className="sl-words">{screen.words.map((word, n) => {
@@ -137,7 +142,7 @@ export function ScreenLesson({ assignmentId, lessonId, title, design, submission
   });
   const screen = screens[index];
   const number = activities.findIndex((item) => item.id === screen.activity);
-  const heading = useRef<HTMLHeadingElement>(null);
+  const top = useRef<HTMLHeadingElement>(null);
   const [nudge, setNudge] = useState('');
   const [picks, setPicks] = useState<Record<string, PickState>>({});
   const [mood, setMood] = useState<'start' | 'calm' | 'wrong' | 'right'>('start');
@@ -174,11 +179,11 @@ export function ScreenLesson({ assignmentId, lessonId, title, design, submission
     onSuccess: async () => { setPlace(lessonId, 0); await qc.invalidateQueries({ queryKey: ['learning-submissions'] }); navigate('/dashboard'); },
   });
 
-  // A new screen: focus its heading and remember the place.
+  // A new screen: start at the top bar and remember the place.
   useEffect(() => {
     setPlace(lessonId, index); setNudge(''); setPlaying(false); setMood(orderTries ? 'right' : 'start');
-    window.scrollTo?.({ top: 0 });
-    heading.current?.focus({ preventScroll: true });
+    document.body.scrollTo?.({ top: 0 }); // the body scrolls, not the window (index.css)
+    top.current?.focus({ preventScroll: true });
   }, [index, art === undefined]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function scoreFor(stage: Stage) {
@@ -222,13 +227,13 @@ export function ScreenLesson({ assignmentId, lessonId, title, design, submission
   const error = saveQuiz.error ?? finish.error;
 
   return <div className="cr sl" data-still={settings.still || undefined}>
-    <TopBar title={title} label={label} at={number} total={activities.length} video={screen.kind === 'video' ? screen : undefined} onExit={() => navigate('/dashboard')} />
+    <TopBar title={title} topRef={top} place={`Screen ${index + 1} of ${screens.length}.`} label={label} at={number} total={activities.length} video={screen.kind === 'video' ? screen : undefined} onExit={() => navigate('/dashboard')} />
     {art === undefined ? <p role="status" className="sl-loading">Opening your lesson…</p> : <div className="sl-page">
       <div className="sl-stage" key={index}>
         {screen.kind === 'video' && playing
           ? <VideoPlayer screen={screen} poster={art?.posters[screen.step ?? '']} captions={settings.captions} onNext={next}
               onClose={() => { setPlaying(false); requestAnimationFrame(() => document.querySelector<HTMLElement>('.sl-play')?.focus()); }} />
-          : <StageView screen={screen} art={picture} state={state} heading={name} chip={chip} headingRef={heading}
+          : <StageView screen={screen} art={picture} state={state} heading={name} chip={chip}
               place={`${name === chip ? '' : `${label}. `}Screen ${index + 1} of ${screens.length}.`}
               after={screen.finish && reviews[0]?.feedback ? <p tabIndex={0} className="sl-teacher"><strong>Your teacher said: </strong>{reviews[0].feedback}</p> : undefined}>
               {screen.kind === 'video' && <VideoCover screen={screen} captions={settings.captions} onPlay={() => setPlaying(true)} />}
@@ -255,15 +260,15 @@ export function ScreenLesson({ assignmentId, lessonId, title, design, submission
 export function TalkScreen({ lessonId, title, design, onBack }: { lessonId: string; title: string; design: LessonDesign; onBack: () => void }) {
   const art = useLessonArt(lessonId);
   const { settings } = useLearnerMemory();
-  const heading = useRef<HTMLHeadingElement>(null);
+  const top = useRef<HTMLHeadingElement>(null);
   const navigate = useNavigate();
   const screen = design.optional?.talk;
-  useEffect(() => { heading.current?.focus(); }, [art]);
+  useEffect(() => { top.current?.focus(); }, [art]);
   if (!screen || screen.kind !== 'talk') return null;
   return <div className="cr sl" data-still={settings.still || undefined}>
-    <TopBar title={title} label="Optional: Talk with a friend (teacher-led)" at={design.activities.length - 1} total={design.activities.length} onExit={() => navigate('/dashboard')} />
+    <TopBar title={title} topRef={top} place="Optional screen." label="Optional: Talk with a friend (teacher-led)" at={design.activities.length - 1} total={design.activities.length} onExit={() => navigate('/dashboard')} />
     {art === undefined ? <p role="status" className="sl-loading">Opening…</p> : <div className="sl-page">
-      <div className="sl-stage"><StageView screen={screen} art={art?.screens.find((item) => item.step === 'Optional')} heading={screen.banner ?? 'Talk with a friend'} chip="" place="Optional." headingRef={heading}>
+      <div className="sl-stage"><StageView screen={screen} art={art?.screens.find((item) => item.step === 'Optional')} heading={screen.banner ?? 'Talk with a friend'} chip="" place="Optional.">
         <TalkTimer seconds={screen.waitSeconds ?? 120} />
       </StageView></div>
       <Moves next={onBack} label="Back to lesson page" />

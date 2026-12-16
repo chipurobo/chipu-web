@@ -209,6 +209,10 @@
 .sl[data-still] *, .sl[data-still] *::before { animation: none !important; transition: none !important; }
 @media (max-width: 640px) { .sl-page { padding: 14px 14px 32px; } .sl-top { padding: 10px 14px; } .sl-top-progress { order: 3; width: 100%; }  .sl-moves { margin-top: 18px; } .sl-moves .sl-next { white-space: normal; } }
 @media (forced-colors: active) { .sl-choice, .sl-line, .sl-card, .cr-btn, .cr-switch, .sl-moves button { forced-color-adjust: auto; border-color: ButtonText; } }
+/* The lesson bar stays in view while the card scrolls under it. The page stops short of the bar, so it never covers what Tab is on.
+   Short or very enlarged pages keep the room for the lesson instead. */
+@media (min-width: 900px) and (min-height: 660px), (min-width: 1240px) and (min-height: 480px) { .sl-top { position: sticky; top: 0; z-index: 20; } body:has(.sl-top) { scroll-padding: 156px 0 24px; } }
+@media (min-width: 1240px) { body:has(.sl-top) { scroll-padding-top: 92px; } }
 @media (min-width: 1240px) { .sl-top { flex-wrap: nowrap; } .sl-top-title, .sl-top-buttons { flex: none; } }
 @media (max-width: 640px) {
   .cr-brand { width: 100%; } .cr-header .cr-flag { padding-inline: 10px; font-size: 14px; } .cr-profile { margin-left: auto; } .cr-profile > button { min-height: 48px; gap: 6px; padding-right: 10px; } .cr-avatar { width: 36px; height: 36px; } .cr-avatar svg { width: 36px; height: 51px; }
