@@ -37,8 +37,9 @@ function Placed({ text, slot }: { text: string; slot?: ArtSlot }) {
 const spot = (slot?: ArtSlot) => (slot ? { style: lookOf(slot), 'data-at': slot.centre ? 'middle' : 'left' } : {});
 
 /** The bar over every lesson screen. */
-function TopBar({ title, place, label, at, total, video, topRef, onExit }: { title: string; /** Which screen this is, read after the title. */ place: string; label: string; at: number; total: number; topRef: React.RefObject<HTMLHeadingElement>; video?: Extract<LessonScreen, { kind: 'video' }>; onExit: () => void }) {
+function TopBar({ title, page, place, label, at, total, video, topRef, onExit }: { title: string; /** The browser tab's title, which screen readers say first. */ page: string; /** Which screen this is, read after the title. */ place: string; label: string; at: number; total: number; topRef: React.RefObject<HTMLHeadingElement>; video?: Extract<LessonScreen, { kind: 'video' }>; onExit: () => void }) {
   const [open, setOpen] = useState<'' | 'text' | 'settings'>('');
+  useEffect(() => { document.title = `${page} · ChipuRobo`; }, [page]);
   return <div className="sl-top">
     <h1 ref={topRef} tabIndex={0} className="sl-top-title"><Art name="face" className="cr-brand-face" /><span>Lesson 1: {shortTitle(title)}<span className="sr-only"> {place}</span></span></h1>
     <a href="#stage-heading" className="cr-skip" onClick={(event) => { event.preventDefault(); document.getElementById('stage-heading')?.focus(); }}>Skip to the lesson card</a>
@@ -227,7 +228,7 @@ export function ScreenLesson({ assignmentId, lessonId, title, design, submission
   const error = saveQuiz.error ?? finish.error;
 
   return <div className="cr sl" data-still={settings.still || undefined}>
-    <TopBar title={title} topRef={top} place={`Screen ${index + 1} of ${screens.length}.`} label={label} at={number} total={activities.length} video={screen.kind === 'video' ? screen : undefined} onExit={() => navigate('/dashboard')} />
+    <TopBar title={title} page="Lesson 1" topRef={top} place={`Screen ${index + 1} of ${screens.length}.`} label={label} at={number} total={activities.length} video={screen.kind === 'video' ? screen : undefined} onExit={() => navigate('/dashboard')} />
     {art === undefined ? <p role="status" className="sl-loading">Opening your lesson…</p> : <div className="sl-page">
       <div className="sl-stage" key={index}>
         {screen.kind === 'video' && playing
@@ -266,7 +267,7 @@ export function TalkScreen({ lessonId, title, design, onBack }: { lessonId: stri
   useEffect(() => { top.current?.focus(); }, [art]);
   if (!screen || screen.kind !== 'talk') return null;
   return <div className="cr sl" data-still={settings.still || undefined}>
-    <TopBar title={title} topRef={top} place="Optional screen." label="Optional: Talk with a friend (teacher-led)" at={design.activities.length - 1} total={design.activities.length} onExit={() => navigate('/dashboard')} />
+    <TopBar title={title} page="Talk with a friend" topRef={top} place="Optional screen." label="Optional: Talk with a friend (teacher-led)" at={design.activities.length - 1} total={design.activities.length} onExit={() => navigate('/dashboard')} />
     {art === undefined ? <p role="status" className="sl-loading">Opening…</p> : <div className="sl-page">
       <div className="sl-stage"><StageView screen={screen} art={art?.screens.find((item) => item.step === 'Optional')} heading={screen.banner ?? 'Talk with a friend'} chip="" place="Optional.">
         <TalkTimer seconds={screen.waitSeconds ?? 120} />

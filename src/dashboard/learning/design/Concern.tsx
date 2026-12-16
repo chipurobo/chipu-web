@@ -3,7 +3,7 @@
  * as the full page: only ChipuRobo's safeguarding team can open it, not the
  * learner's school, so the words say who will read it.
  */
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { useAuth } from '../../../lib/auth';
 import { createIncident } from '../../../lib/gql/queries';
@@ -38,8 +38,9 @@ function ConcernDialog({ where, onClose }: { where: string; onClose: () => void 
       await sendEmail({ to: INBOX, subject: `Safeguarding report — ${school!.name} (medium)`,
         text: `A safeguarding report has been filed.\n\nSchool:   ${school!.name}\nType:     ${topic}\nFrom:     ${where}\nLearner:  reporter account\n\nOpen the dashboard to read it. The detail is deliberately not in this email.` }).catch(() => null);
     },
-    onSuccess: () => requestAnimationFrame(() => thanks.current?.focus()),
   });
+  // Once the thank-you is on the page, not before: otherwise focus is lost.
+  useEffect(() => { if (send.isSuccess) thanks.current?.focus(); }, [send.isSuccess]);
   function submit(event: FormEvent) {
     event.preventDefault();
     if (send.isPending) return;
