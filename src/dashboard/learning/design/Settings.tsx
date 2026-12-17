@@ -3,7 +3,7 @@ import { useLearnerMemory } from '../learnerSettings';
 import { Icon, type IconName } from './Parts';
 
 const rows: { id: 'captions' | 'sounds' | 'still'; icon: IconName; name: string; about: string }[] = [
-  { id: 'captions', icon: 'page', name: 'Captions in videos', about: 'Show captions when a video starts. You can still turn them off in the player.' },
+  { id: 'captions', icon: 'page', name: 'Captions in videos', about: 'Show captions when a video starts. Some videos always show them.' },
   { id: 'sounds', icon: 'sound', name: 'Sound effects', about: 'Short sounds for right and wrong answers. Every result is also shown as text.' },
   { id: 'still', icon: 'pulse', name: 'Reduce motion', about: 'Stop moving and fading effects.' },
 ];

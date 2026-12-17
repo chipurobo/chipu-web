@@ -88,7 +88,7 @@ export interface LessonWord { kind: 'bubble' | 'note' | 'name' | 'step' | 'line'
 export interface LessonCue { at: number; who: string; text: string; sound?: string }
 export type LessonScreen = LessonScreenBase & (
   | { kind: 'scene'; pictures?: LessonPicture[]; picturesTitle?: string; steps?: LessonPicture[]; keyIdea?: string; tag?: string }
-  | { kind: 'video'; title: string; file?: string | null; captions?: string | null; watch: string; transcript: string; seconds?: number; cues?: LessonCue[] }
+  | { kind: 'video'; title: string; file?: string | null; captions?: string | null; /** The captions are drawn in the video itself, so the player adds none. */ captionsInPicture?: boolean; watch: string; transcript: string; seconds?: number; cues?: LessonCue[] }
   | { kind: 'question'; quiz: 'pre' | 'end'; question: string; progress: string }
   | { kind: 'order'; cards: LessonPicture[]; start: number[]; instruction: string; question: string; hint: string; success: string; successText: string; wrong: string; reveal: string }
   | { kind: 'bug'; question: string; lines: string[]; bug: number; correct: string; incorrect: string; noTouch: string }
