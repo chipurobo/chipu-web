@@ -42,7 +42,7 @@ function TopBar({ title, page, place, label, at, total, video, topRef, onExit }:
   useEffect(() => { document.title = `${page} · ChipuRobo`; }, [page]);
   return <div className="sl-top">
     <h1 ref={topRef} tabIndex={0} className="sl-top-title"><Art name="face" className="cr-brand-face" /><span>Lesson 1: {shortTitle(title)}<span className="sr-only"> {place}</span></span></h1>
-    <a href="#stage-heading" className="cr-skip" onClick={(event) => { event.preventDefault(); document.getElementById('stage-heading')?.focus(); }}>Skip to the lesson card</a>
+    <a href="#lesson-card" className="cr-skip" onClick={(event) => { event.preventDefault(); document.querySelector<HTMLElement>('#stage-heading, .sl-player button')?.focus(); }}>Skip to the lesson card</a>
     <div className="sl-top-progress">
       <p tabIndex={0}>{label}</p>
       <ol aria-hidden="true">{Array.from({ length: total }, (_, n) => <li key={n} data-state={n < at ? 'done' : n === at ? 'now' : undefined} />)}</ol>
@@ -230,7 +230,7 @@ export function ScreenLesson({ assignmentId, lessonId, title, design, submission
   return <div className="cr sl" data-still={settings.still || undefined}>
     <TopBar title={title} page="Lesson 1" topRef={top} place={`Screen ${index + 1} of ${screens.length}.`} label={label} at={number} total={activities.length} video={screen.kind === 'video' ? screen : undefined} onExit={() => navigate('/dashboard')} />
     {art === undefined ? <p role="status" className="sl-loading">Opening your lesson…</p> : <div className="sl-page">
-      <div className="sl-stage" key={index}>
+      <div id="lesson-card" className="sl-stage" key={index}>
         {screen.kind === 'video' && playing
           ? <VideoPlayer screen={screen} poster={art?.posters[screen.step ?? '']} captions={settings.captions} onNext={next}
               onClose={() => { setPlaying(false); requestAnimationFrame(() => document.querySelector<HTMLElement>('.sl-play')?.focus()); }} />
@@ -269,7 +269,7 @@ export function TalkScreen({ lessonId, title, design, onBack }: { lessonId: stri
   return <div className="cr sl" data-still={settings.still || undefined}>
     <TopBar title={title} page="Talk with a friend" topRef={top} place="Optional screen." label="Optional: Talk with a friend (teacher-led)" at={design.activities.length - 1} total={design.activities.length} onExit={() => navigate('/dashboard')} />
     {art === undefined ? <p role="status" className="sl-loading">Opening…</p> : <div className="sl-page">
-      <div className="sl-stage"><StageView screen={screen} art={art?.screens.find((item) => item.step === 'Optional')} heading={screen.banner ?? 'Talk with a friend'} chip="" place="Optional.">
+      <div id="lesson-card" className="sl-stage"><StageView screen={screen} art={art?.screens.find((item) => item.step === 'Optional')} heading={screen.banner ?? 'Talk with a friend'} chip="" place="Optional.">
         <TalkTimer seconds={screen.waitSeconds ?? 120} />
       </StageView></div>
       <Moves next={onBack} label="Back to lesson page" />

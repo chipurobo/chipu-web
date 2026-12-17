@@ -159,8 +159,8 @@
     "step": "2.3",
     "banner": "Planting a Bean Seed, Step by Step",
     "title": "Planting a Bean Seed, Step by Step",
-    "seconds": 41,
-    "file": null,
+    "seconds": 98,
+    "file": "/lessons/lesson-1/planting.mp4",
     "captions": null,
     "alt": "Video cover card. Chipu points to a still from the video: Amina's orange robot beside a flowerpot, with five small step cards.",
     "words": [
@@ -172,7 +172,90 @@
     ],
     "watch": "",
     "transcript": "Amina gives her robot five instructions, one at a time: fill the pot with soil, make a small hole in the soil, place the bean seed in the hole, cover the seed with soil, then water the soil gently. The robot does each one. A few days later there is a sprout. Clear instructions, in the right order, got the job done.",
-    "cues": []
+    "cues": [
+     {
+      "at": 1,
+      "who": "Chipu",
+      "text": "This is Amina. Her class is making a school garden, and she wants to plant a bean seed."
+     },
+     {
+      "at": 10,
+      "who": "Amina",
+      "text": "Robot, can you help me plant this bean seed?"
+     },
+     {
+      "at": 15.5,
+      "who": "Robot",
+      "text": "I can help, but I don't know what to do. Please give me clear instructions, one at a time."
+     },
+     {
+      "at": 26,
+      "who": "Chipu",
+      "text": "So Amina gives her robot five clear instructions, in order."
+     },
+     {
+      "at": 31.5,
+      "who": "Amina",
+      "text": "Step 1: Fill the pot with soil."
+     },
+     {
+      "at": 34.75,
+      "who": "Robot",
+      "text": "Beep! The pot is full of soil."
+     },
+     {
+      "at": 40.5,
+      "who": "Amina",
+      "text": "Step 2: Make a small hole in the soil."
+     },
+     {
+      "at": 44,
+      "who": "Robot",
+      "text": "I made a small hole with a stick."
+     },
+     {
+      "at": 50.75,
+      "who": "Amina",
+      "text": "Step 3: Place the bean seed in the hole."
+     },
+     {
+      "at": 54.5,
+      "who": "Robot",
+      "text": "The bean seed is in the hole."
+     },
+     {
+      "at": 60.5,
+      "who": "Amina",
+      "text": "Step 4: Cover the seed with soil."
+     },
+     {
+      "at": 64,
+      "who": "Robot",
+      "text": "I covered the seed with soil."
+     },
+     {
+      "at": 70,
+      "who": "Amina",
+      "text": "Step 5: Water the soil gently."
+     },
+     {
+      "at": 73.25,
+      "who": "Robot",
+      "text": "I watered the soil gently. Done!"
+     },
+     {
+      "at": 80.5,
+      "who": "Chipu",
+      "text": "The robot followed every step, in order.",
+      "sound": "ding!"
+     },
+     {
+      "at": 88.5,
+      "who": "Chipu",
+      "text": "A few days later… a sprout! Clear instructions, in the right order, got the job done."
+     }
+    ],
+    "captionsInPicture": true
    },
    {
     "kind": "scene",
@@ -232,8 +315,8 @@
     "step": "4.1",
     "banner": "Why the Order Matters",
     "title": "Why the Order Matters",
-    "seconds": 61,
-    "file": null,
+    "seconds": 127,
+    "file": "/lessons/lesson-1/order.mp4",
     "captions": null,
     "alt": "Video cover card. Chipu points to a still from the video: Amina's robot looking puzzled beside a flowerpot with a seed lying on top of the soil.",
     "words": [
@@ -247,123 +330,125 @@
     "transcript": "",
     "cues": [
      {
-      "at": 1,
+      "at": 1.5,
       "who": "Chipu",
       "text": "Hi, I'm Chipu! Amina is giving her robot the planting instructions again. Let's watch!"
      },
      {
-      "at": 5,
+      "at": 9.75,
       "who": "Chipu",
       "text": "Oh no! Amina's instruction cards got mixed up."
      },
      {
-      "at": 9,
+      "at": 16.25,
       "who": "Amina",
       "text": "Step 1: Fill the pot with soil."
      },
      {
-      "at": 11,
+      "at": 20.5,
       "who": "Robot",
       "text": "The pot is full of soil."
      },
      {
-      "at": 12,
+      "at": 24.5,
       "who": "Amina",
       "text": "Step 2: Cover the seed with soil."
      },
      {
-      "at": 14,
+      "at": 28.75,
       "who": "Robot",
-      "text": "But there is no seed yet! [boing]"
+      "text": "But there is no seed yet!",
+      "sound": "boing"
      },
      {
-      "at": 16,
+      "at": 32.75,
       "who": "Amina",
       "text": "Step 3: Make a small hole in the soil."
      },
      {
-      "at": 17,
+      "at": 37,
       "who": "Robot",
       "text": "I made a small hole."
      },
      {
-      "at": 19,
+      "at": 41,
       "who": "Amina",
       "text": "Step 4: Water the soil gently."
      },
      {
-      "at": 21,
+      "at": 45.25,
       "who": "Robot",
       "text": "I watered the soil. It is very wet!"
      },
      {
-      "at": 22,
+      "at": 49.25,
       "who": "Amina",
       "text": "Step 5: Place the bean seed in the hole."
      },
      {
-      "at": 24,
+      "at": 53.5,
       "who": "Robot",
       "text": "The seed is in the hole. Done!"
      },
      {
-      "at": 26,
+      "at": 57.75,
       "who": "Chipu",
       "text": "A few days later…"
      },
      {
-      "at": 27,
+      "at": 60.75,
       "who": "Chipu",
       "text": "Oh no! Nothing grew. The robot covered the soil before the seed was there, so the seed was never covered.",
       "sound": "sad trombone"
      },
      {
-      "at": 33,
+      "at": 72.25,
       "who": "Chipu",
       "text": "Let's put the cards back in the right order."
      },
      {
-      "at": 36,
+      "at": 78.5,
       "who": "Amina",
       "text": "Step 1: Fill the pot with soil."
      },
      {
-      "at": 39,
+      "at": 84.25,
       "who": "Amina",
       "text": "Step 2: Make a small hole in the soil."
      },
      {
-      "at": 42,
+      "at": 90.25,
       "who": "Amina",
       "text": "Step 3: Place the bean seed in the hole."
      },
      {
-      "at": 45,
+      "at": 95.75,
       "who": "Amina",
       "text": "Step 4: Cover the seed with soil."
      },
      {
-      "at": 48,
+      "at": 101.75,
       "who": "Amina",
       "text": "Step 5: Water the soil gently."
      },
      {
-      "at": 51,
+      "at": 107.75,
       "who": "Chipu",
       "text": "A few days later…"
      },
      {
-      "at": 52,
+      "at": 110.25,
       "who": "Chipu",
       "text": "A sprout! The robot used the same five instructions, but this time in the right order.",
       "sound": "ding!"
      },
      {
-      "at": 56,
+      "at": 119,
       "who": "Chipu",
       "text": "Same steps, different order, different result. The order matters!"
      }
-    ]
+    ],
+    "captionsInPicture": true
    },
    {
     "kind": "scene",
@@ -652,8 +737,8 @@
     "step": "8.2",
     "banner": "Introduction to Scratch",
     "title": "Introduction to Scratch",
-    "seconds": 57,
-    "file": null,
+    "seconds": 103,
+    "file": "/lessons/lesson-1/scratch.mp4",
     "captions": null,
     "alt": "Video cover card. Chipu points to a still from the video: the Scratch screen with colourful blocks.",
     "words": [
@@ -665,7 +750,86 @@
     ],
     "watch": "",
     "transcript": "The Scratch screen opens, with coloured blocks on the left, a script area in the middle and a stage on the right. Amina's planting steps are shown as joined blocks. They run from top to bottom, in order.",
-    "cues": []
+    "cues": [
+     {
+      "at": 1,
+      "who": "Chipu",
+      "text": "This is Scratch. Scratch is a way of programming using colourful blocks."
+     },
+     {
+      "at": 13.5,
+      "who": "Chipu",
+      "text": "Each block is one instruction."
+     },
+     {
+      "at": 19,
+      "who": "Chipu",
+      "text": "Different colours do different jobs."
+     },
+     {
+      "at": 24,
+      "who": "Chipu",
+      "text": "Blocks are joined in the script area.",
+      "sound": "snap!"
+     },
+     {
+      "at": 29.75,
+      "who": "Chipu",
+      "text": "They snap together like puzzle pieces."
+     },
+     {
+      "at": 35,
+      "who": "Chipu",
+      "text": "They run from top to bottom, in order."
+     },
+     {
+      "at": 41.5,
+      "who": "Chipu",
+      "text": "The green flag starts the program."
+     },
+     {
+      "at": 45.5,
+      "who": "Chipu",
+      "text": "When the green flag is clicked, move ten steps."
+     },
+     {
+      "at": 52.5,
+      "who": "Chipu",
+      "text": "Then say, Hello!"
+     },
+     {
+      "at": 61.25,
+      "who": "Chipu",
+      "text": "Amina's planting steps could look like this as blocks!"
+     },
+     {
+      "at": 68,
+      "who": "Chipu",
+      "text": "Fill the pot with soil. Make a small hole."
+     },
+     {
+      "at": 73.5,
+      "who": "Chipu",
+      "text": "Place the bean seed. Cover the seed. Water the soil gently."
+     },
+     {
+      "at": 79.25,
+      "who": "Chipu",
+      "text": "The green flag starts the program…"
+     },
+     {
+      "at": 83.25,
+      "who": "Chipu",
+      "text": "…and the robot follows each block, in order. The seed is planted!",
+      "sound": "ding!"
+     },
+     {
+      "at": 96.75,
+      "who": "Chipu",
+      "text": "Remember: Scratch is programming with colourful blocks."
+     }
+    ],
+    "captionsInPicture": true
    },
    {
     "kind": "scene",
